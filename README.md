@@ -42,6 +42,6 @@ The Mobile API builds every AI request, never the app. For a student on chapter 
 ## Working together
 
 - Work on a branch (`feature/...`, `fix/...`) and open a pull request.
-- Before the PR, run `pnpm typecheck && pnpm lint && pnpm build:web` and `cd services && ./gradlew build`.
+- Before the PR, run `pnpm typecheck && pnpm lint && pnpm build:web && pnpm --filter @lektie/mobile test` and `cd services && ./gradlew build`.
 - Never edit a migration that is already on `main`, add a new one.
 - Never commit `.env` or secrets.
