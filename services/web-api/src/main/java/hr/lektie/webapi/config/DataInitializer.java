@@ -34,8 +34,11 @@ public class DataInitializer {
             int created = 0;
             for (DemoUser demo : DEMO_USERS) {
                 if (!userRepository.existsByUsernameIgnoreCase(demo.username())) {
-                    userRepository.save(new User(demo.username(), passwordEncoder.encode(demo.password()),
-                            demo.username(), demo.role()));
+                    User user = new User(demo.username(), passwordEncoder.encode(demo.password()),
+                            demo.username(), demo.role());
+                    // Demo only: there is no parent screen yet to turn the AI on (AGENTS.md rule 5).
+                    user.setAiEnabled(demo.role() == Role.STUDENT);
+                    userRepository.save(user);
                     created++;
                 }
             }
