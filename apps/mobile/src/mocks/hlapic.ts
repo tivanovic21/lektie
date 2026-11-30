@@ -1,13 +1,12 @@
-// Placeholder data in the Mobile API's shapes, so screens can be built before the API exists.
+// Placeholder content, so screens can be built before the API exists. src/mocks/api.ts serves it.
 // Content comes from the project presentation and is NOT checked against the book; editors replace it.
-import type { Book, Chapter, ChatMessage, Enrollment, Question, User } from '../types/lektie';
+import type { Book, Chapter, Question, User } from '../types/lektie.ts';
 
 export const student: User = {
   id: 'user-ana',
-  role: 'student',
+  role: 'STUDENT',
   username: 'ana',
   displayName: 'Ana',
-  aiEnabled: true,
 };
 
 export const book: Book = {
@@ -17,19 +16,10 @@ export const book: Book = {
   author: 'Ivana Brlić-Mažuranić',
 };
 
-export const chapters: Chapter[] = [
-  { id: 'ch-1', bookId: book.id, number: 1, title: 'Kod majstora Mrkonje', readingMinutes: 12 },
-  { id: 'ch-2', bookId: book.id, number: 2, title: 'Prvi dan putovanja', readingMinutes: 15 },
+export const chapters: Omit<Chapter, 'status' | 'plannedFor'>[] = [
+  { id: 'ch-1', number: 1, title: 'Kod majstora Mrkonje', readingMinutes: 12 },
+  { id: 'ch-2', number: 2, title: 'Prvi dan putovanja', readingMinutes: 15 },
 ];
-
-export const enrollment: Enrollment = {
-  id: 'enr-ana-hlapic',
-  book,
-  examDate: '2026-12-11',
-  startedAt: '2026-11-18T08:00:00Z',
-  readChapters: [1],
-  masteredChapters: [],
-};
 
 export const questions: Question[] = [
   {
@@ -100,10 +90,10 @@ export const questions: Question[] = [
       { chapterId: 'ch-2', chapterNumber: 2, quote: null },
     ],
     events: [
-      { id: 'e1', text: 'Majstor istuče Hlapića zbog pretijesnih čizmica.', explanation: 'To se dogodi u 1. poglavlju, prije bijega.' },
-      { id: 'e2', text: 'Hlapić i sluškinja razmijene obećanja.', explanation: 'Oprostio se sa sluškinjom prije nego što je otišao.' },
-      { id: 'e3', text: 'Bundaš pronađe Hlapića u travi.', explanation: 'Bundaš ga je sustigao kad je Hlapić već otišao.' },
-      { id: 'e4', text: 'Bundaš dotjera Markove guske.', explanation: 'To se dogodi tek u 2. poglavlju.' },
+      { id: 'k7', text: 'Majstor istuče Hlapića zbog pretijesnih čizmica.', explanation: 'To se dogodi u 1. poglavlju, prije bijega.' },
+      { id: 'c4', text: 'Hlapić i sluškinja razmijene obećanja.', explanation: 'Oprostio se sa sluškinjom prije nego što je otišao.' },
+      { id: 'x9', text: 'Bundaš pronađe Hlapića u travi.', explanation: 'Bundaš ga je sustigao kad je Hlapić već otišao.' },
+      { id: 'h2', text: 'Bundaš dotjera Markove guske.', explanation: 'To se dogodi tek u 2. poglavlju.' },
     ],
   },
   {
@@ -117,9 +107,9 @@ export const questions: Question[] = [
       { chapterId: 'ch-2', chapterNumber: 2, quote: null },
     ],
     pairs: [
-      { id: 'p1', left: 'Mrkonja', right: 'strogi majstor postolar', explanation: 'Hlapić je bio njegov šegrt.' },
-      { id: 'p2', left: 'Bundaš', right: 'pas koji je pobjegao za Hlapićem', explanation: 'Pronašao je Hlapića u travi.' },
-      { id: 'p3', left: 'Marko', right: 'dječak koji je izgubio guske', explanation: 'Plakao je jer ih nije mogao naći.' },
+      { id: 'm5', left: 'Mrkonja', rightId: 't8', right: 'strogi majstor postolar', explanation: 'Hlapić je bio njegov šegrt.' },
+      { id: 'w3', left: 'Bundaš', rightId: 'd6', right: 'pas koji je pobjegao za Hlapićem', explanation: 'Pronašao je Hlapića u travi.' },
+      { id: 'a1', left: 'Marko', rightId: 'n9', right: 'dječak koji je izgubio guske', explanation: 'Plakao je jer ih nije mogao naći.' },
     ],
   },
   {
@@ -141,17 +131,16 @@ export const questions: Question[] = [
       {
         id: 'b2',
         options: [
-          { id: 'a', text: 'Bundaš', correct: true, explanation: 'Bundaš je njuškao dok nije našao Hlapića.' },
-          { id: 'b', text: 'Šarko', correct: false, explanation: 'U knjizi nema psa Šarka.' },
+          { id: 'c', text: 'Bundaš', correct: true, explanation: 'Bundaš je njuškao dok nije našao Hlapića.' },
+          { id: 'd', text: 'Šarko', correct: false, explanation: 'U knjizi nema psa Šarka.' },
         ],
       },
     ],
   },
 ];
 
-export const chat: ChatMessage[] = [
-  { id: 'm1', role: 'student', content: 'Zašto je majstor Mrkonja bio tako strog prema Hlapiću?', contextChapter: 1, createdAt: '2026-11-18T18:00:00Z' },
-  { id: 'm2', role: 'assistant', content: 'Dobro pitanje! Majstora je nekoć snašla velika nesreća o kojoj ćeš više saznati kasnije. Kako takvo što mijenja čovjeka?', contextChapter: 1, createdAt: '2026-11-18T18:00:05Z' },
-  { id: 'm3', role: 'student', content: 'Možda je postao tužan pa se ljuti na sve?', contextChapter: 1, createdAt: '2026-11-18T18:01:00Z' },
-  { id: 'm4', role: 'assistant', content: 'Zanimljiva ideja! Zapamti je, vratit ćemo se na nju kad pročitaš dalje.', contextChapter: 1, createdAt: '2026-11-18T18:01:04Z' },
+// The mock AI goes through these in a loop, whatever the student writes.
+export const aiReplies: string[] = [
+  'Dobro pitanje! Što o tome piše u poglavlju koje si zadnje pročitao/la?',
+  'Zanimljiva ideja! Zapamti je, vratit ćemo se na nju kad pročitaš dalje.',
 ];
