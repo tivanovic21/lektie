@@ -3,14 +3,28 @@
 
 export type Id = string;
 
-export type Role = 'student' | 'parent' | 'teacher' | 'editor' | 'admin';
+// Every response is wrapped as { message, data }; src/api.ts unwraps it.
+
+export type Role = 'STUDENT' | 'PARENT' | 'TEACHER' | 'EDITOR' | 'ADMIN'; // hr.lektie.common.user.Role
 
 export interface User {
   id: Id;
   role: Role;
   username: string;
   displayName: string;
-  aiEnabled: boolean;
+  aiEnabled: boolean; // students only; a parent turns it on (rule 5)
+}
+
+/** POST /auth/login { login, password } -> the app sends the token as "Authorization: Bearer ...". */
+export interface Session {
+  token: string;
+  user: User;
+}
+
+/** What a parent sees for each linked child (GET /parent/children). */
+export interface ChildProgress {
+  student: User;
+  enrollment: Enrollment;
 }
 
 export interface Book {

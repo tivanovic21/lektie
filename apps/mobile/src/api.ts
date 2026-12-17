@@ -9,14 +9,18 @@ import type {
   AttemptResult,
   ChatMessage,
   ChatReply,
+  ChildProgress,
   Enrollment,
   Id,
   NewAttempt,
+  Session,
+  User,
 } from './types/lektie';
 
 const API_URL = process.env.EXPO_PUBLIC_API_URL ?? 'http://localhost:8081/api';
 let token: string | null = null;
 
+/** Calls the Mobile API and unwraps its { message, data } envelope. */
 export async function http<T>(method: string, path: string, body?: unknown): Promise<T> {
   const res = await fetch(API_URL + path, {
     method,
@@ -26,12 +30,20 @@ export async function http<T>(method: string, path: string, body?: unknown): Pro
     },
     body: body === undefined ? undefined : JSON.stringify(body),
   });
-  if (!res.ok) throw new Error(`${method} ${path} -> ${res.status}`);
-  return res.status === 204 ? (undefined as T) : res.json();
+  const json = res.status === 204 ? null : await res.json().catch(() => null);
+  if (!res.ok) throw new Error(json?.message ?? `${method} ${path} -> ${res.status}`);
+  return json?.data as T;
 }
 
 export function setToken(value: string | null) {
   token = value;
+}
+
+// Login: `login` is the username (the API matches it case-insensitively).
+
+export async function login(login: string, password: string): Promise<Session> {
+  // return http('POST', '/auth/login', { login, password });
+  return sampleApi.login(login, password);
 }
 
 export async function getEnrollment(): Promise<Enrollment> {
@@ -76,4 +88,16 @@ export async function getChat(enrollmentId: Id): Promise<ChatMessage[]> {
 export async function sendChat(enrollmentId: Id, content: string): Promise<ChatReply> {
   // return http('POST', `/enrollments/${enrollmentId}/chat`, { content });
   return sampleApi.sendChat(content);
+}
+
+// Parent: sees linked children and turns the AI on or off (rule 5: only a linked parent may).
+
+export async function getChildren(): Promise<ChildProgress[]> {
+  // return http('GET', '/parent/children');
+  return sampleApi.children();
+}
+
+export async function setAiEnabled(studentId: Id, enabled: boolean): Promise<User> {
+  // return http('PUT', `/parent/children/${studentId}/ai`, { enabled });
+  return sampleApi.setAiEnabled(enabled);
 }

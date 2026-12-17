@@ -17,6 +17,7 @@ import {
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import * as api from '@/api';
+import { dana, day, daysUntil } from '@/dates';
 import type { Chapter, Enrollment } from '@/types/lektie';
 import { font, MIN_TAP, radius, TAB_BAR_SPACE, useTheme } from '@/theme';
 import { Button } from '@/ui/Button';
@@ -29,21 +30,6 @@ const FINAL = 92;
 const SPACING = 148;
 const WIND = [0, 55, 80, 55, 0, -55, -80, -55];
 const RIVER_AFTER = 4; // the river crosses between chapters 4 and 5
-
-/** "2026-12-08" -> "8. 12." */
-const day = (iso: string) => {
-  const [, m, d] = iso.split('-');
-  return `${+d}. ${+m}.`;
-};
-
-const daysUntil = (iso: string) => {
-  const today = new Date();
-  today.setHours(0, 0, 0, 0);
-  return Math.round((new Date(`${iso}T00:00:00`).getTime() - today.getTime()) / 86_400_000);
-};
-
-/** 1 dan, 2 dana, 5 dana, 21 dan */
-const dana = (n: number) => `${n} ${n % 10 === 1 && n % 100 !== 11 ? 'dan' : 'dana'}`;
 
 type ChapterState = 'locked' | 'toRead' | 'toQuiz' | 'mastered';
 

@@ -2,12 +2,22 @@
 // Content comes from the project presentation and is NOT checked against the book; editors replace it.
 import type { Book, Chapter, ChatMessage, Enrollment, Question, User } from './types/lektie';
 
+// Demo accounts, the same as the Web API's DataInitializer: Student/student and Parent/parent.
+
 export const student: User = {
   id: 'user-ana',
-  role: 'student',
-  username: 'ana',
+  role: 'STUDENT',
+  username: 'student',
   displayName: 'Ana',
   aiEnabled: true,
+};
+
+export const parent: User = {
+  id: 'user-parent',
+  role: 'PARENT',
+  username: 'parent',
+  displayName: 'Mama',
+  aiEnabled: false,
 };
 
 export const book: Book = {

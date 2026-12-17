@@ -8,11 +8,14 @@ import type {
   AttemptResult,
   ChatMessage,
   ChatReply,
+  ChildProgress,
   Enrollment,
   ItemResult,
   NewAttempt,
   Question,
   QuizQuestion,
+  Session,
+  User,
 } from './types/lektie';
 
 export function markRead(chapterId: string): Enrollment {
@@ -204,4 +207,30 @@ export function sendChat(content: string): ChatReply {
   const remainingToday = e.chat.remainingToday - 1;
   e.chat = remainingToday > 0 ? { ...e.chat, remainingToday } : { open: false, reason: 'DAILY_LIMIT' };
   return { messages, chat: e.chat };
+}
+
+// Login and the parent's view.
+
+export function login(username: string, password: string): Session {
+  const user = [sample.student, sample.parent].find(
+    (u) => u.username === username.trim().toLowerCase() && password === u.username,
+  );
+  if (!user) throw new Error('Krivo korisničko ime ili lozinka.');
+  return { token: `sample-token-${user.id}`, user: { ...user } };
+}
+
+export function children(): ChildProgress[] {
+  return [{ student: { ...sample.student }, enrollment: { ...sample.enrollment } }];
+}
+
+export function setAiEnabled(enabled: boolean): User {
+  sample.student.aiEnabled = enabled;
+  const e = sample.enrollment;
+  const n = Math.max(0, ...e.readChapters);
+  e.chat = !enabled
+    ? { open: false, reason: 'AI_DISABLED' }
+    : n === 0
+      ? { open: false, reason: 'NOTHING_READ' }
+      : { open: true, contextChapter: n, remainingToday: 20 };
+  return { ...sample.student };
 }
