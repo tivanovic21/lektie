@@ -199,6 +199,7 @@ function Order({ events, onAnswer, result }: Props & { events: Choice[] }) {
                 </View>
               </View>
             </Tile>
+            {result?.correct && <Note item={item} />}
           </View>
         );
       })}
@@ -259,7 +260,7 @@ function Match({ left, right, onAnswer, result }: Props & { left: Choice[]; righ
       {!result && (
         <Text style={[styles.hint, { color: th.textMuted }]}>Dodirni lijevo, pa desno što ide uz to.</Text>
       )}
-      <View style={styles.row}>
+      <View style={[styles.row, { alignItems: 'flex-start' }]}>
         <View style={styles.side}>
           {left.map((l) => {
             const item = itemOf(result, l.id);
@@ -349,7 +350,7 @@ function FillBlank({
               accessibilityLabel={value ? `Praznina: ${value}` : 'Prazno mjesto'}
               onPress={result ? undefined : () => setActive(part)}
               style={[styles.slot, { color: fg, backgroundColor: bg }]}>
-              {` ${value ?? '_____'} `}
+              {`\u00A0${value ?? '_____'}\u00A0`}
             </Text>
           );
         })}
