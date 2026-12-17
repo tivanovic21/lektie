@@ -31,7 +31,8 @@ Model: `claude-haiku-5-5` via the Anthropic Java SDK, model name in config, `ANT
 - Mobile app (`apps/mobile`): tivanovic21. Web app (`apps/web`): one colleague. Backend (`services/`, `db/`): two colleagues.
 - pnpm workspace at the root. Gradle (Kotlin DSL) in `services/`, Spring Boot 4, Java 21, package `hr.lektie`.
 - Schema changes only through new Flyway migrations in `db/migrations`; APIs run with `ddl-auto: validate`.
-- Question content is `questions.body` (JSONB). Its shapes and the API JSON shapes are in `apps/mobile/src/types/lektie.ts`; placeholder data in `apps/mobile/src/mocks/`.
+- Question content is `questions.body` (JSONB). Its shapes and the API JSON shapes are in `apps/mobile/src/types/lektie.ts` (not final, change them together). Every Mobile API call is in `apps/mobile/src/api.ts`: the real `http(...)` line is commented out and sample data from `src/sample.ts` is returned until the endpoint exists.
+- Mobile design: Impeccable skill (`/impeccable`), product notes in `apps/mobile/PRODUCT.md`.
 - Expo changes every SDK release: check the docs for the `expo` version in `apps/mobile/package.json` before using an Expo API. Add packages with `pnpm --filter @lektie/mobile exec expo install <pkg>`. Use Expo Router (screens in `apps/mobile/src/app/`). Never edit `ios/` or `android/`. Packages with native code need a development build, not Expo Go.
 
 Checks before a PR:

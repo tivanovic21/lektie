@@ -20,3 +20,7 @@ build/
 
 # Logs
 *.log
+
+# Local agent tooling (Impeccable)
+/.claude/
+/.impeccable/

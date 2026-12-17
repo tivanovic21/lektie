@@ -1,5 +1,5 @@
 // JSON shapes the Mobile API returns. They mirror db/migrations/V2__schema.sql (snake_case -> camelCase).
-// Until the API exists, src/mocks/ serves the same shapes.
+// Until the API exists, src/api.ts returns sample data in the same shapes.
 
 export type Id = string;
 
@@ -26,6 +26,7 @@ export interface Chapter {
   number: number;
   title: string;
   readingMinutes: number | null;
+  plannedFor?: string; // YYYY-MM-DD, the day the reading plan puts this chapter on
 }
 
 // ── Questions ──────────────────────────────────────────────────────────
@@ -82,8 +83,10 @@ export interface Enrollment {
   book: Book;
   examDate: string; // YYYY-MM-DD
   startedAt: string; // ISO timestamp
-  readChapters: number[]; // "Čitao/la sam"; the highest one is the AI's spoiler wall
+  chapters: Chapter[];
+  readChapters: number[]; // "Pročitao/la sam"; the highest one is the AI's spoiler wall
   masteredChapters: number[]; // chapter quiz passed
+  reviewDue: number; // missed questions waiting for review today
 }
 
 export interface ReviewItem {
