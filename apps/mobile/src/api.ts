@@ -1,7 +1,16 @@
 // Every Mobile API call the app makes. Until the API exists, each function returns sample data;
 // to switch one over, uncomment its `http(...)` line and delete the sample lines below it.
 import * as sample from './sample';
-import type { Enrollment, Id } from './types/lektie';
+import * as sampleQuiz from './sampleQuiz';
+import type {
+  Answer,
+  AnswerResult,
+  Attempt,
+  AttemptResult,
+  Enrollment,
+  Id,
+  NewAttempt,
+} from './types/lektie';
 
 const API_URL = process.env.EXPO_PUBLIC_API_URL ?? 'http://localhost:8081/api';
 let token: string | null = null;
@@ -33,4 +42,25 @@ export async function markChapterRead(enrollmentId: Id, chapterId: Id): Promise<
   const ch = sample.chapters.find((c) => c.id === chapterId)!;
   sample.enrollment.readChapters = [...sample.enrollment.readChapters, ch.number];
   return { ...sample.enrollment };
+}
+
+// Quiz: start an attempt -> answer each question once (the API grades) -> finish.
+
+export async function startAttempt(enrollmentId: Id, attempt: NewAttempt): Promise<Attempt> {
+  // return http('POST', `/enrollments/${enrollmentId}/attempts`, attempt);
+  return sampleQuiz.start(attempt);
+}
+
+export async function answerQuestion(
+  attemptId: Id,
+  questionId: Id,
+  answer: Answer,
+): Promise<AnswerResult> {
+  // return http('POST', `/attempts/${attemptId}/answers`, { questionId, answer });
+  return sampleQuiz.answer(attemptId, questionId, answer);
+}
+
+export async function finishAttempt(attemptId: Id): Promise<AttemptResult> {
+  // return http('POST', `/attempts/${attemptId}/finish`);
+  return sampleQuiz.finish(attemptId);
 }

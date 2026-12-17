@@ -1,0 +1,162 @@
+// Stand-in for the Mobile API's quiz logic (pick questions, hide answers, grade), used only while
+// src/api.ts returns sample data. Delete this file once the quiz endpoints exist.
+import * as sample from './sample';
+import type {
+  Answer,
+  AnswerResult,
+  Attempt,
+  AttemptResult,
+  ItemResult,
+  NewAttempt,
+  Question,
+  QuizQuestion,
+} from './types/lektie';
+
+const attempts = new Map<
+  string,
+  { kind: NewAttempt; questions: Question[]; correct: number; answered: Set<string> }
+>();
+
+const shuffle = <T>(list: T[]) =>
+  list
+    .map((x) => [Math.random(), x] as const)
+    .sort((a, b) => a[0] - b[0])
+    .map(([, x]) => x);
+
+/** What the API would send: the question without answers or explanations. */
+function hide(q: Question): QuizQuestion {
+  const base = { id: q.id, prompt: q.prompt };
+  const strip = <T extends { id: string; text: string }>(list: T[]) =>
+    list.map(({ id, text }) => ({ id, text }));
+  switch (q.type) {
+    case 'choice':
+      return { ...base, type: q.type, multiple: q.multiple, options: strip(q.options) };
+    case 'who_said':
+      return { ...base, type: q.type, quote: q.quote, options: strip(q.options) };
+    case 'true_false':
+      return { ...base, type: q.type, statements: strip(q.statements) };
+    case 'order':
+      return { ...base, type: q.type, events: shuffle(strip(q.events)) };
+    case 'match_pairs':
+      return {
+        ...base,
+        type: q.type,
+        left: q.pairs.map((p) => ({ id: p.id, text: p.left })),
+        right: shuffle(q.pairs.map((p) => ({ id: p.id, text: p.right }))),
+      };
+    case 'fill_blank':
+      return {
+        ...base,
+        type: q.type,
+        text: q.text,
+        blanks: q.blanks.map((b) => ({ id: b.id, options: strip(b.options) })),
+      };
+  }
+}
+
+function grade(q: Question, a: Answer): Omit<AnswerResult, 'explanation' | 'refs'> {
+  let items: ItemResult[];
+  let solution: Answer;
+  switch (q.type) {
+    case 'choice':
+    case 'who_said': {
+      const picked = 'selected' in a ? a.selected : [];
+      items = q.options.map((o) => ({
+        id: o.id,
+        explanation: o.explanation,
+        result: picked.includes(o.id)
+          ? o.correct
+            ? 'right'
+            : 'wrong'
+          : o.correct
+            ? 'missed'
+            : 'neutral',
+      }));
+      solution = { selected: q.options.filter((o) => o.correct).map((o) => o.id) };
+      break;
+    }
+    case 'true_false': {
+      const values = 'values' in a ? a.values : {};
+      items = q.statements.map((s) => ({
+        id: s.id,
+        explanation: s.explanation,
+        result: values[s.id] === s.isTrue ? 'right' : 'wrong',
+      }));
+      solution = { values: Object.fromEntries(q.statements.map((s) => [s.id, s.isTrue])) };
+      break;
+    }
+    case 'order': {
+      const order = 'order' in a ? a.order : [];
+      items = q.events.map((e, i) => ({
+        id: e.id,
+        explanation: e.explanation,
+        result: order[i] === e.id ? 'right' : 'wrong',
+      }));
+      solution = { order: q.events.map((e) => e.id) };
+      break;
+    }
+    case 'match_pairs': {
+      const pairs = 'pairs' in a ? a.pairs : {};
+      items = q.pairs.map((p) => ({
+        id: p.id,
+        explanation: p.explanation,
+        result: pairs[p.id] === p.id ? 'right' : 'wrong',
+      }));
+      solution = { pairs: Object.fromEntries(q.pairs.map((p) => [p.id, p.id])) };
+      break;
+    }
+    case 'fill_blank': {
+      const blanks = 'blanks' in a ? a.blanks : {};
+      items = q.blanks.map((b) => {
+        const picked = b.options.find((o) => o.id === blanks[b.id]);
+        const right = b.options.find((o) => o.correct)!;
+        return {
+          id: b.id,
+          explanation: (picked ?? right).explanation,
+          result: picked?.correct ? 'right' : 'wrong',
+        };
+      });
+      solution = {
+        blanks: Object.fromEntries(q.blanks.map((b) => [b.id, b.options.find((o) => o.correct)!.id])),
+      };
+      break;
+    }
+  }
+  const correct = items.every((i) => i.result === 'right' || i.result === 'neutral');
+  return { correct, items, solution };
+}
+
+export function start(kind: NewAttempt): Attempt {
+  const all = sample.questions;
+  // Sample content only covers chapters 1-2, so other chapters get every sample question.
+  const forChapter = kind.kind === 'chapter' ? all.filter((q) => q.chapterId === kind.chapterId) : [];
+  const questions =
+    kind.kind === 'review' ? all.slice(0, sample.enrollment.reviewDue || 2) : forChapter.length ? forChapter : all;
+  const id = `attempt-${Date.now()}`;
+  attempts.set(id, { kind, questions, correct: 0, answered: new Set() });
+  return { id, kind: kind.kind, questions: questions.map(hide) };
+}
+
+export function answer(attemptId: string, questionId: string, a: Answer): AnswerResult {
+  const attempt = attempts.get(attemptId)!;
+  const q = attempt.questions.find((x) => x.id === questionId)!;
+  const result = grade(q, a);
+  // Like the API: only the first answer to a question counts.
+  if (result.correct && !attempt.answered.has(questionId)) attempt.correct++;
+  attempt.answered.add(questionId);
+  return { ...result, explanation: q.explanation, refs: q.refs };
+}
+
+export function finish(attemptId: string): AttemptResult {
+  const { kind, questions, correct } = attempts.get(attemptId)!;
+  const e = sample.enrollment;
+  const maxScore = questions.length;
+  const passed = correct >= Math.ceil(maxScore * 0.7);
+  if (kind.kind === 'chapter' && passed) {
+    const n = sample.chapters.find((c) => c.id === kind.chapterId)!.number;
+    if (!e.masteredChapters.includes(n)) e.masteredChapters = [...e.masteredChapters, n];
+  }
+  e.reviewDue =
+    kind.kind === 'review' ? Math.max(0, e.reviewDue - correct) : e.reviewDue + maxScore - correct;
+  return { score: correct, maxScore, passed, enrollment: { ...e } };
+}

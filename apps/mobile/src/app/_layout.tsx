@@ -19,9 +19,13 @@ export default function RootLayout() {
   return (
     <QueryClientProvider client={queryClient}>
       <StatusBar style="auto" />
-      <Stack
-        screenOptions={{ headerShown: false, contentStyle: { backgroundColor: th.background } }}
-      />
+      <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: th.background } }}>
+        {/* a swipe back must not silently throw away a quiz */}
+        <Stack.Screen
+          name="quiz"
+          options={{ presentation: 'fullScreenModal', gestureEnabled: false }}
+        />
+      </Stack>
     </QueryClientProvider>
   );
 }

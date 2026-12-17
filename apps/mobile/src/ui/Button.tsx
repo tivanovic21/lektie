@@ -2,36 +2,42 @@ import { Pressable, StyleSheet, Text, type StyleProp, type ViewStyle } from 'rea
 
 import { font, MIN_TAP, radius, useTheme } from '@/theme';
 
-type Tone = 'primary' | 'success' | 'neutral';
+/** primary = green, blue = current step, danger = after a wrong answer, neutral = outlined, white = on a colored bubble (label in `ink`). */
+type Tone = 'primary' | 'blue' | 'danger' | 'neutral' | 'white';
 
 /** Chunky 3D button: a solid bottom edge that presses in when tapped. */
 export function Button({
   label,
   onPress,
   tone = 'primary',
+  ink,
   disabled,
   style,
 }: {
   label: string;
   onPress?: () => void;
   tone?: Tone;
+  /** Label color for the white tone. */
+  ink?: string;
   disabled?: boolean;
   style?: StyleProp<ViewStyle>;
 }) {
   const th = useTheme();
-  const [face, edge] = disabled
-    ? [th.locked, th.lockedEdge]
+  const [face, edge, textColor] = disabled
+    ? [th.locked, th.lockedEdge, th.textMuted]
     : {
-        primary: [th.primary, th.primaryEdge],
-        success: [th.success, th.successEdge],
-        neutral: [th.background, th.border],
+        primary: [th.primary, th.primaryEdge, th.onAccent],
+        blue: [th.blue, th.blueEdge, th.onAccent],
+        danger: [th.danger, th.dangerEdge, th.onAccent],
+        neutral: [th.background, th.border, th.blue],
+        white: ['#FFFFFF', 'rgba(0,0,0,0.18)', ink ?? th.blue],
       }[tone];
   const outlined = tone === 'neutral' && !disabled;
-  const textColor = disabled ? th.textMuted : outlined ? th.primary : th.onAccent;
 
   return (
     <Pressable
       accessibilityRole="button"
+      accessibilityLabel={label}
       accessibilityState={{ disabled: !!disabled }}
       disabled={disabled}
       onPress={onPress}
@@ -46,7 +52,7 @@ export function Button({
         },
         style,
       ]}>
-      <Text style={[styles.label, { color: textColor }]}>{label}</Text>
+      <Text style={[styles.label, { color: textColor }]}>{label.toUpperCase()}</Text>
     </Pressable>
   );
 }
@@ -60,5 +66,5 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  label: { fontFamily: font.black, fontSize: 18, textAlign: 'center' },
+  label: { fontFamily: font.black, fontSize: 17, letterSpacing: 0.6, textAlign: 'center' },
 });

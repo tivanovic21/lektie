@@ -76,6 +76,64 @@ export type Answer =
   | { pairs: Record<string, string> } // match_pairs: id of left side -> id of the pair whose right side was picked
   | { blanks: Record<string, string> }; // fill_blank: blankId -> optionId
 
+// ── Quiz (Mobile API) ─────────────────────────────────────────────────
+// Start an attempt -> answer each question once -> finish. The API grades; the app only draws.
+
+export type NewAttempt =
+  | { kind: 'chapter'; chapterId: Id }
+  | { kind: 'review' }
+  | { kind: 'final' };
+
+/** Something to show and pick. */
+export interface Choice {
+  id: string;
+  text: string;
+}
+
+/** A question as the app gets it: no answers. The API shuffles options, events and right sides. */
+export type QuizQuestion = (
+  | { type: 'choice'; multiple: boolean; options: Choice[] }
+  | { type: 'who_said'; quote: string; options: Choice[] }
+  | { type: 'true_false'; statements: Choice[] }
+  | { type: 'order'; events: Choice[] }
+  | { type: 'match_pairs'; left: Choice[]; right: Choice[] }
+  | { type: 'fill_blank'; text: string; blanks: { id: string; options: Choice[] }[] }
+) & { id: Id; prompt: string };
+
+export interface Attempt {
+  id: Id;
+  kind: NewAttempt['kind'];
+  questions: QuizQuestion[];
+}
+
+export interface NewAnswer {
+  questionId: Id;
+  answer: Answer;
+}
+
+/** Feedback for one option, statement, event, left side of a pair, or blank. */
+export interface ItemResult {
+  id: string;
+  // right = got it, wrong = got it wrong, missed = should have picked it, neutral = rightly left out
+  result: 'right' | 'wrong' | 'missed' | 'neutral';
+  explanation: string;
+}
+
+export interface AnswerResult {
+  correct: boolean; // all or nothing
+  explanation: string;
+  items: ItemResult[];
+  solution: Answer; // same shape as the student's answer
+  refs: QuestionRef[];
+}
+
+export interface AttemptResult {
+  score: number;
+  maxScore: number;
+  passed: boolean;
+  enrollment: Enrollment; // already updated
+}
+
 // ── Progress ───────────────────────────────────────────────────────────
 
 export interface Enrollment {
@@ -87,6 +145,7 @@ export interface Enrollment {
   readChapters: number[]; // "Pročitao/la sam"; the highest one is the AI's spoiler wall
   masteredChapters: number[]; // chapter quiz passed
   reviewDue: number; // missed questions waiting for review today
+  streak: number; // days in a row with a chapter read or a quiz done
 }
 
 export interface ReviewItem {
