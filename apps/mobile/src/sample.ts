@@ -40,6 +40,7 @@ export const enrollment: Enrollment = {
   masteredChapters: [1],
   reviewDue: 2,
   streak: 3,
+  chat: { open: true, contextChapter: 2, remainingToday: 20 },
 };
 
 export const questions: Question[] = [

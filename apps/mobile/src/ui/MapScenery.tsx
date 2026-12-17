@@ -230,16 +230,10 @@ export function MapScenery({
   );
 }
 
-/** Hlapić on his journey, standing beside the next step. (x, y) is where his feet meet the grass. */
-export function Hlapic({ x, y }: { x: number; y: number }) {
+/** Hlapić, the reading companion: on the map and as the chat avatar. 56x72 at size 56. */
+export function Hlapic({ size = 56 }: { size?: number }) {
   return (
-    <Svg
-      width={56}
-      height={72}
-      viewBox="0 0 56 72"
-      style={{ position: 'absolute', left: x - 28, top: y - 66 }}
-      pointerEvents="none"
-      accessible={false}>
+    <Svg width={size} height={(size * 72) / 56} viewBox="0 0 56 72" pointerEvents="none" accessible={false}>
       <Ellipse cx={28} cy={68} rx={16} ry={4} fill="rgba(0,0,0,0.15)" />
       {/* bundle on a stick over his shoulder */}
       <Path d="M18 34 L46 14" stroke="#8A5A2B" strokeWidth={3} strokeLinecap="round" />

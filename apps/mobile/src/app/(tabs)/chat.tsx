@@ -1,6 +1,300 @@
-import { Placeholder } from '@/ui/Placeholder';
-import { ChatIcon } from '@/ui/TabIcons';
+import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useRouter } from 'expo-router';
+import { useRef, useState } from 'react';
+import {
+  ActivityIndicator,
+  FlatList,
+  KeyboardAvoidingView,
+  Platform,
+  Pressable,
+  StyleSheet,
+  Text,
+  TextInput,
+  View,
+} from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import * as api from '@/api';
+import type { ChatMessage, ChatReply, ChatStatus, Enrollment } from '@/types/lektie';
+import { font, radius, TAB_BAR_SPACE, useTheme } from '@/theme';
+import { Button } from '@/ui/Button';
+import { Hlapic } from '@/ui/MapScenery';
+
+const SUGGESTIONS = [
+  'Što se dogodilo u ovom poglavlju?',
+  'Nešto mi nije jasno.',
+  'Koji ti je lik najdraži?',
+];
+
+/** AI chat with Hlapić. The API decides what the AI knows (rule 3) and whether the chat is open. */
 export default function ChatScreen() {
-  return <Placeholder Icon={ChatIcon} title="Razgovor" text="Ovdje ćeš razgovarati o knjizi." />;
+  const th = useTheme();
+  const router = useRouter();
+  const { top } = useSafeAreaInsets();
+  const queryClient = useQueryClient();
+  const [draft, setDraft] = useState('');
+  const input = useRef<React.ComponentRef<typeof TextInput>>(null);
+
+  const { data: e } = useQuery({ queryKey: ['enrollment'], queryFn: api.getEnrollment });
+  const { data: messages } = useQuery({
+    queryKey: ['chat', e?.id],
+    queryFn: () => api.getChat(e!.id),
+    enabled: !!e,
+  });
+  const send = useMutation({
+    mutationFn: (content: string) => api.sendChat(e!.id, content),
+    onSuccess: (reply: ChatReply) => {
+      queryClient.setQueryData<ChatMessage[]>(['chat', e!.id], (old = []) => [...old, ...reply.messages]);
+      queryClient.setQueryData<Enrollment>(['enrollment'], (old) => old && { ...old, chat: reply.chat });
+    },
+    onError: (_, content) => setDraft(content), // give the text back so nothing is lost
+  });
+
+  const submit = (text: string) => {
+    const content = text.trim();
+    if (!content || send.isPending) return;
+    // Clear the native field too: otherwise iOS autocorrect puts the sent text back.
+    input.current?.clear();
+    setDraft('');
+    send.mutate(content);
+  };
+
+  if (!e || !messages)
+    return (
+      <View style={[styles.center, { backgroundColor: th.background }]}>
+        <ActivityIndicator color={th.blue} size="large" />
+      </View>
+    );
+
+  const chat = e.chat;
+  // Newest first, because the list is inverted (keeps the latest message at the bottom).
+  const shown: (ChatMessage | { id: string; role: 'student' | 'typing'; content: string })[] = [
+    ...(send.isPending
+      ? [
+          { id: 'typing', role: 'typing' as const, content: '' },
+          { id: 'pending', role: 'student' as const, content: send.variables },
+        ]
+      : []),
+    ...[...messages].reverse(),
+  ];
+
+  return (
+    <View style={{ flex: 1, backgroundColor: th.background }}>
+      <View style={[styles.header, { paddingTop: top + 8, borderColor: th.border }]}>
+        <View style={[styles.avatar, { backgroundColor: th.blueTint }]}>
+          <Hlapic size={40} />
+        </View>
+        <View style={{ flex: 1, gap: 2 }}>
+          <Text accessibilityRole="header" style={[styles.title, { color: th.text }]}>
+            Hlapić
+          </Text>
+          <Text style={[styles.small, { color: th.textMuted }]}>{statusLine(chat)}</Text>
+        </View>
+      </View>
+
+      {!chat.open ? (
+        <Closed status={chat} onMap={() => router.navigate('/')} />
+      ) : (
+        <KeyboardAvoidingView
+          style={{ flex: 1 }}
+          behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+          // The input sits above the floating tab bar; with the keyboard up it sits on the keyboard.
+          keyboardVerticalOffset={-(TAB_BAR_SPACE - 8)}>
+          <FlatList
+            inverted
+            data={shown}
+            keyExtractor={(m) => m.id}
+            contentContainerStyle={styles.list}
+            keyboardDismissMode="interactive"
+            renderItem={({ item }) =>
+              item.role === 'typing' ? (
+                <Bubble mine={false} text="Hlapić razmišlja…" muted />
+              ) : (
+                <Bubble mine={item.role === 'student'} text={item.content} />
+              )
+            }
+            ListFooterComponent={
+              messages.length === 0 ? (
+                <Text style={[styles.intro, { color: th.textMuted }]}>
+                  Pitaj me bilo što o knjizi do {chat.contextChapter}. poglavlja. Neću ti otkriti
+                  što se događa dalje!
+                </Text>
+              ) : undefined
+            }
+          />
+          {messages.length === 0 && !send.isPending && (
+            <View style={styles.suggestions}>
+              {SUGGESTIONS.map((s) => (
+                <Pressable
+                  key={s}
+                  accessibilityRole="button"
+                  onPress={() => submit(s)}
+                  style={[styles.suggestion, { borderColor: th.border }]}>
+                  <Text style={[styles.small, { color: th.blue }]}>{s}</Text>
+                </Pressable>
+              ))}
+            </View>
+          )}
+          {send.isError && (
+            <Text style={[styles.small, styles.error, { color: th.danger }]}>
+              Poruka nije poslana. Pokušaj ponovno.
+            </Text>
+          )}
+          <View style={[styles.inputRow, { paddingBottom: TAB_BAR_SPACE + 6 }]}>
+            <TextInput
+              ref={input}
+              value={draft}
+              onChangeText={setDraft}
+              placeholder="Napiši poruku…"
+              placeholderTextColor={th.textMuted}
+              multiline
+              maxLength={500}
+              autoComplete="off"
+
+              accessibilityLabel="Poruka za Hlapića"
+              style={[
+                styles.input,
+                { color: th.text, borderColor: th.border, backgroundColor: th.surface },
+              ]}
+            />
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel="Pošalji"
+              disabled={!draft.trim() || send.isPending}
+              onPress={() => submit(draft)}
+              style={[
+                styles.send,
+                { backgroundColor: draft.trim() && !send.isPending ? th.blue : th.locked },
+              ]}>
+              <MaterialCommunityIcons name="arrow-up" size={26} color={th.onAccent} />
+            </Pressable>
+          </View>
+        </KeyboardAvoidingView>
+      )}
+    </View>
+  );
 }
+
+function statusLine(chat: ChatStatus) {
+  if (!chat.open) return 'Trenutno ne razgovara';
+  const left = chat.remainingToday <= 5 ? ` · još ${chat.remainingToday} poruka danas` : '';
+  return `Zna knjigu do ${chat.contextChapter}. poglavlja${left}`;
+}
+
+const CLOSED: Record<
+  Extract<ChatStatus, { open: false }>['reason'],
+  { title: string; text: string }
+> = {
+  AI_DISABLED: {
+    title: 'Razgovor još nije uključen',
+    text: 'Zamoli roditelja da ga uključi u svojoj aplikaciji.',
+  },
+  NOTHING_READ: {
+    title: 'Prvo pročitaj 1. poglavlje',
+    text: 'Kad ga pročitaš, možemo razgovarati o njemu.',
+  },
+  DAILY_LIMIT: {
+    title: 'Za danas smo dosta pričali',
+    text: 'Odmori malo, pa nastavljamo sutra!',
+  },
+};
+
+function Closed({
+  status,
+  onMap,
+}: {
+  status: Extract<ChatStatus, { open: false }>;
+  onMap: () => void;
+}) {
+  const th = useTheme();
+  const { title, text } = CLOSED[status.reason];
+  return (
+    <View style={[styles.center, { paddingBottom: TAB_BAR_SPACE }]}>
+      <Hlapic size={96} />
+      <Text style={[styles.closedTitle, { color: th.text }]}>{title}</Text>
+      <Text style={[styles.body, { color: th.textMuted, textAlign: 'center' }]}>{text}</Text>
+      {status.reason === 'NOTHING_READ' && (
+        <Button label="Na putovanje" onPress={onMap} style={{ alignSelf: 'stretch' }} />
+      )}
+    </View>
+  );
+}
+
+function Bubble({ mine, text, muted }: { mine: boolean; text: string; muted?: boolean }) {
+  const th = useTheme();
+  return (
+    <View
+      style={[
+        styles.bubble,
+        mine
+          ? { alignSelf: 'flex-end', backgroundColor: th.blueDeep, borderColor: th.blueEdge }
+          : { alignSelf: 'flex-start', backgroundColor: th.background, borderColor: th.border },
+      ]}>
+      <Text
+        style={[
+          styles.body,
+          { color: mine ? th.onAccent : muted ? th.textMuted : th.text },
+        ]}>
+        {text}
+      </Text>
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  center: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 14, padding: 32 },
+  header: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+    paddingHorizontal: 16,
+    paddingBottom: 12,
+    borderBottomWidth: 2,
+  },
+  avatar: {
+    width: 52,
+    height: 52,
+    borderRadius: 26,
+    alignItems: 'center',
+    justifyContent: 'center',
+    overflow: 'hidden',
+  },
+  title: { fontFamily: font.black, fontSize: 21 },
+  small: { fontFamily: font.bold, fontSize: 15 },
+  body: { fontFamily: font.regular, fontSize: 17, lineHeight: 24 },
+  list: { padding: 16, gap: 10 },
+  intro: { fontFamily: font.regular, fontSize: 17, lineHeight: 24, textAlign: 'center', padding: 16 },
+  bubble: {
+    maxWidth: '82%',
+    borderWidth: 2,
+    borderBottomWidth: 4,
+    borderRadius: 20,
+    paddingHorizontal: 14,
+    paddingVertical: 10,
+  },
+  suggestions: { paddingHorizontal: 16, gap: 8, alignItems: 'flex-start' },
+  suggestion: {
+    borderWidth: 2,
+    borderBottomWidth: 4,
+    borderRadius: radius,
+    paddingHorizontal: 14,
+    paddingVertical: 10,
+  },
+  error: { paddingHorizontal: 16, paddingTop: 8 },
+  inputRow: { flexDirection: 'row', alignItems: 'flex-end', gap: 8, paddingHorizontal: 16, paddingTop: 10 },
+  input: {
+    flex: 1,
+    minHeight: 48,
+    maxHeight: 120,
+    borderWidth: 2,
+    borderRadius: 24,
+    paddingHorizontal: 16,
+    paddingTop: 12,
+    paddingBottom: 12,
+    fontFamily: font.regular,
+    fontSize: 17,
+  },
+  send: { width: 48, height: 48, borderRadius: 24, alignItems: 'center', justifyContent: 'center' },
+  closedTitle: { fontFamily: font.black, fontSize: 24, textAlign: 'center' },
+});

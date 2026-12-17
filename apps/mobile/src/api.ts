@@ -1,12 +1,14 @@
 // Every Mobile API call the app makes. Until the API exists, each function returns sample data;
 // to switch one over, uncomment its `http(...)` line and delete the sample lines below it.
 import * as sample from './sample';
-import * as sampleQuiz from './sampleQuiz';
+import * as sampleApi from './sampleApi';
 import type {
   Answer,
   AnswerResult,
   Attempt,
   AttemptResult,
+  ChatMessage,
+  ChatReply,
   Enrollment,
   Id,
   NewAttempt,
@@ -39,16 +41,14 @@ export async function getEnrollment(): Promise<Enrollment> {
 
 export async function markChapterRead(enrollmentId: Id, chapterId: Id): Promise<Enrollment> {
   // return http('POST', `/enrollments/${enrollmentId}/chapters/${chapterId}/read`);
-  const ch = sample.chapters.find((c) => c.id === chapterId)!;
-  sample.enrollment.readChapters = [...sample.enrollment.readChapters, ch.number];
-  return { ...sample.enrollment };
+  return sampleApi.markRead(chapterId);
 }
 
 // Quiz: start an attempt -> answer each question once (the API grades) -> finish.
 
 export async function startAttempt(enrollmentId: Id, attempt: NewAttempt): Promise<Attempt> {
   // return http('POST', `/enrollments/${enrollmentId}/attempts`, attempt);
-  return sampleQuiz.start(attempt);
+  return sampleApi.start(attempt);
 }
 
 export async function answerQuestion(
@@ -57,10 +57,23 @@ export async function answerQuestion(
   answer: Answer,
 ): Promise<AnswerResult> {
   // return http('POST', `/attempts/${attemptId}/answers`, { questionId, answer });
-  return sampleQuiz.answer(attemptId, questionId, answer);
+  return sampleApi.answer(attemptId, questionId, answer);
 }
 
 export async function finishAttempt(attemptId: Id): Promise<AttemptResult> {
   // return http('POST', `/attempts/${attemptId}/finish`);
-  return sampleQuiz.finish(attemptId);
+  return sampleApi.finish(attemptId);
+}
+
+// AI chat: the API checks ai_enabled and the daily limit, and only gives the AI chapters 1..N.
+// The app sends only the message text: never the student's name, age or school (rule 5).
+
+export async function getChat(enrollmentId: Id): Promise<ChatMessage[]> {
+  // return http('GET', `/enrollments/${enrollmentId}/chat`);
+  return sampleApi.chatHistory();
+}
+
+export async function sendChat(enrollmentId: Id, content: string): Promise<ChatReply> {
+  // return http('POST', `/enrollments/${enrollmentId}/chat`, { content });
+  return sampleApi.sendChat(content);
 }

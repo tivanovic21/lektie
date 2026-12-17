@@ -210,10 +210,18 @@ export default function Home() {
             onPress={() => toggle('final')}
           />
 
-          <Hlapic
-            x={nextPoint.x + (nextPoint.x > width / 2 ? -78 : 78)}
-            y={nextPoint.y + 4}
-          />
+          {/* Hlapić walks beside the next step; tapping him opens the chat. */}
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="Razgovaraj s Hlapićem"
+            onPress={() => router.navigate('/chat')}
+            style={{
+              position: 'absolute',
+              left: nextPoint.x + (nextPoint.x > width / 2 ? -78 : 78) - 28,
+              top: nextPoint.y + 4 - 66,
+            }}>
+            <Hlapic />
+          </Pressable>
 
           {selected === null && (
             <Tooltip x={nextPoint.x} y={nextPoint.y - (nextIndex === -1 ? FINAL : NODE) / 2} />

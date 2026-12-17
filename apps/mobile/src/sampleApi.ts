@@ -1,16 +1,29 @@
-// Stand-in for the Mobile API's quiz logic (pick questions, hide answers, grade), used only while
-// src/api.ts returns sample data. Delete this file once the quiz endpoints exist.
+// Stand-in for the Mobile API (mark chapters read, quiz grading, AI chat), used only while
+// src/api.ts returns sample data. Delete each part once its endpoint exists.
 import * as sample from './sample';
 import type {
   Answer,
   AnswerResult,
   Attempt,
   AttemptResult,
+  ChatMessage,
+  ChatReply,
+  Enrollment,
   ItemResult,
   NewAttempt,
   Question,
   QuizQuestion,
 } from './types/lektie';
+
+export function markRead(chapterId: string): Enrollment {
+  const e = sample.enrollment;
+  const n = sample.chapters.find((c) => c.id === chapterId)!.number;
+  e.readChapters = [...e.readChapters, n];
+  // The AI now knows the book up to this chapter (rule 3).
+  if (e.chat.open) e.chat = { ...e.chat, contextChapter: n };
+  else if (e.chat.reason === 'NOTHING_READ') e.chat = { open: true, contextChapter: n, remainingToday: 20 };
+  return { ...e };
+}
 
 const attempts = new Map<
   string,
@@ -159,4 +172,36 @@ export function finish(attemptId: string): AttemptResult {
   e.reviewDue =
     kind.kind === 'review' ? Math.max(0, e.reviewDue - correct) : e.reviewDue + maxScore - correct;
   return { score: correct, maxScore, passed, enrollment: { ...e } };
+}
+
+// Chat: the real API asks Claude with the book up to chapter N; these replies only show the shape.
+
+const REPLIES = [
+  'Dobro pitanje! Što ti misliš, zašto se to dogodilo?',
+  'Zanimljivo! Koji te dio poglavlja na to podsjetio?',
+  'Sjeti se kako se Hlapić tada osjećao. Kako bi ti postupio/la na njegovom mjestu?',
+];
+
+export function chatHistory(): ChatMessage[] {
+  return [...sample.chat];
+}
+
+export function sendChat(content: string): ChatReply {
+  const e = sample.enrollment;
+  if (!e.chat.open) return { messages: [], chat: e.chat };
+  const n = e.chat.contextChapter;
+  const now = new Date().toISOString();
+  // Rule 4: the AI guides with questions and never writes homework.
+  const homework = /dnevnik|zadać|zadac|napiši|napisi|sastav/i.test(content);
+  const answer = homework
+    ? 'To ćeš napisati sam/a, a ja ti mogu pomoći da se prisjetiš. Što ti se u knjizi najviše svidjelo?'
+    : REPLIES[sample.chat.length % REPLIES.length];
+  const messages: ChatMessage[] = [
+    { id: `m-${Date.now()}`, role: 'student', content, contextChapter: n, createdAt: now },
+    { id: `m-${Date.now()}-a`, role: 'assistant', content: answer, contextChapter: n, createdAt: now },
+  ];
+  sample.chat.push(...messages);
+  const remainingToday = e.chat.remainingToday - 1;
+  e.chat = remainingToday > 0 ? { ...e.chat, remainingToday } : { open: false, reason: 'DAILY_LIMIT' };
+  return { messages, chat: e.chat };
 }

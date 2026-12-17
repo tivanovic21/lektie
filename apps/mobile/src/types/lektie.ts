@@ -146,7 +146,13 @@ export interface Enrollment {
   masteredChapters: number[]; // chapter quiz passed
   reviewDue: number; // missed questions waiting for review today
   streak: number; // days in a row with a chapter read or a quiz done
+  chat: ChatStatus;
 }
+
+/** Why the AI chat is closed, or how far into the book it knows (rule 3: never past chapter N). */
+export type ChatStatus =
+  | { open: true; contextChapter: number; remainingToday: number }
+  | { open: false; reason: 'AI_DISABLED' | 'NOTHING_READ' | 'DAILY_LIMIT' };
 
 export interface ReviewItem {
   question: Question;
@@ -167,4 +173,10 @@ export interface ChatMessage {
   content: string;
   contextChapter: number; // "zna do 1. poglavlja"
   createdAt: string;
+}
+
+/** POST /enrollments/{id}/chat answers with both saved messages (a refusal is just a friendly answer). */
+export interface ChatReply {
+  messages: ChatMessage[];
+  chat: ChatStatus;
 }
