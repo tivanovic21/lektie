@@ -1,6 +1,6 @@
-import * as SecureStore from 'expo-secure-store';
-import { useSyncExternalStore } from 'react';
 import { useColorScheme } from 'react-native';
+
+import { stored } from './stored';
 
 /** The reader picks one on the "Izgled" screen: for young children, older children (default), teens and adults. */
 export type Look = 'fairytale' | 'adventure' | 'hiking';
@@ -275,26 +275,12 @@ export const themes: Record<Look, { light: Theme; dark: Theme }> = {
   hiking: { light: hikingLight, dark: hikingDark },
 };
 
-// The picked look stays on this phone and is read before the first screen shows, so nothing flashes.
-const LOOK_KEY = 'lektie.look';
-const saved = SecureStore.getItem(LOOK_KEY);
-let look: Look = saved && saved in themes ? (saved as Look) : 'adventure';
-const listeners = new Set<() => void>();
-
-export function setLook(next: Look) {
-  look = next;
-  SecureStore.setItem(LOOK_KEY, next);
-  listeners.forEach((l) => l());
-}
-
-function subscribe(listener: () => void) {
-  listeners.add(listener);
-  return () => listeners.delete(listener);
-}
+const savedLook = stored<Look>('lektie.look', 'adventure', (l) => l in themes);
+export const setLook = savedLook.set;
 
 export function useTheme(): Theme {
-  const current = useSyncExternalStore(subscribe, () => look);
-  return themes[current][useColorScheme() === 'dark' ? 'dark' : 'light'];
+  const look = savedLook.use();
+  return themes[look][useColorScheme() === 'dark' ? 'dark' : 'light'];
 }
 
 export const font = {

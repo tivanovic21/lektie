@@ -45,6 +45,7 @@ function Screens() {
       <Stack.Protected guard={!!session}>
         <Stack.Screen name="(tabs)" />
         <Stack.Screen name="look" />
+        <Stack.Screen name="outfit" />
         {/* a swipe back must not silently throw away a quiz */}
         <Stack.Screen
           name="quiz"

@@ -20,7 +20,7 @@ import { useSession } from '@/session';
 import type { ChatMessage, ChatReply, ChatStatus, Enrollment } from '@/types/lektie';
 import { font, radius, TAB_BAR_SPACE, useTheme } from '@/theme';
 import { Button } from '@/ui/Button';
-import { Hlapic } from '@/ui/MapScenery';
+import { Companion } from '@/ui/Companion';
 import { NoBook } from '@/ui/NoBook';
 
 const SUGGESTIONS = [
@@ -29,7 +29,7 @@ const SUGGESTIONS = [
   'Koji ti je lik najdraži?',
 ];
 
-/** AI chat with Hlapić. The API decides what the AI knows (rule 3) and whether the chat is open. */
+/** AI chat with the companion. The API decides what the AI knows (rule 3) and whether the chat is open. */
 export default function ChatScreen() {
   const th = useTheme();
   const router = useRouter();
@@ -87,11 +87,11 @@ export default function ChatScreen() {
     <View style={{ flex: 1, backgroundColor: th.background }}>
       <View style={[styles.header, { paddingTop: top + 8, borderColor: th.border }]}>
         <View style={[styles.avatar, { backgroundColor: th.blueTint }]}>
-          <Hlapic size={40} />
+          <Companion size={40} />
         </View>
         <View style={{ flex: 1, gap: 2 }}>
           <Text accessibilityRole="header" style={[styles.title, { color: th.text }]}>
-            Hlapić
+            Suputnik
           </Text>
           <Text style={[styles.small, { color: th.textMuted }]}>{statusLine(chat)}</Text>
         </View>
@@ -117,7 +117,7 @@ export default function ChatScreen() {
             keyboardDismissMode="interactive"
             renderItem={({ item }) =>
               item.role === 'typing' ? (
-                <Bubble mine={false} text="Hlapić razmišlja…" muted />
+                <Bubble mine={false} text="Suputnik razmišlja…" muted />
               ) : (
                 <Bubble mine={item.role === 'student'} text={item.content} />
               )
@@ -160,7 +160,7 @@ export default function ChatScreen() {
               maxLength={500}
               autoComplete="off"
 
-              accessibilityLabel="Poruka za Hlapića"
+              accessibilityLabel="Poruka suputniku"
               style={[
                 styles.input,
                 { color: th.text, borderColor: th.border, backgroundColor: th.surface },
@@ -221,7 +221,7 @@ function Closed({
   const { title, text } = CLOSED[status.reason];
   return (
     <View style={[styles.center, { paddingBottom: TAB_BAR_SPACE }]}>
-      <Hlapic size={96} />
+      <Companion size={96} />
       <Text style={[styles.closedTitle, { color: th.text }]}>{title}</Text>
       <Text style={[styles.body, { color: th.textMuted, textAlign: 'center' }]}>{text}</Text>
       {status.reason === 'NOTHING_READ' && (

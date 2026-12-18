@@ -21,7 +21,8 @@ import { dana, day, daysUntil } from '@/dates';
 import type { Chapter, Enrollment } from '@/types/lektie';
 import { font, MIN_TAP, radius, TAB_BAR_SPACE, useTheme } from '@/theme';
 import { Button } from '@/ui/Button';
-import { Hlapic, MapScenery } from '@/ui/MapScenery';
+import { Companion } from '@/ui/Companion';
+import { MapScenery } from '@/ui/MapScenery';
 import { PathNode, type IconName, type NodeLook } from '@/ui/PathNode';
 import type { Point } from '@/ui/road';
 import { StartReading } from '@/ui/StartReading';
@@ -49,7 +50,7 @@ const LOOK: Record<ChapterState, [IconName, NodeLook, string]> = {
   mastered: ['star', 'star', 'riješeno'],
 };
 
-/** Hlapić's journey as a map, one node per chapter, ending in the final quiz. */
+/** The book as a journey on a map, one node per chapter, ending in the final quiz. */
 export function JourneyMap() {
   const th = useTheme();
   const router = useRouter();
@@ -201,17 +202,17 @@ export function JourneyMap() {
             onPress={() => toggle('final')}
           />
 
-          {/* Hlapić walks beside the next step; tapping him opens the chat. */}
+          {/* The companion walks beside the next step; tapping him opens the chat. */}
           <Pressable
             accessibilityRole="button"
-            accessibilityLabel="Razgovaraj s Hlapićem"
+            accessibilityLabel="Razgovaraj sa suputnikom"
             onPress={() => router.navigate('/chat')}
             style={{
               position: 'absolute',
               left: nextPoint.x + (nextPoint.x > width / 2 ? -78 : 78) - 28,
               top: nextPoint.y + 4 - 66,
             }}>
-            <Hlapic />
+            <Companion />
           </Pressable>
 
           {selected === null && (

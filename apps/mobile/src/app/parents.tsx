@@ -49,7 +49,7 @@ export default function Parents() {
             <Intro
               icon="account-question"
               title={`Je li ${check.data.displayName} tvoj roditelj?`}
-              text="Vidjet će tvoj napredak i moći će uključiti razgovor s Hlapićem. Ako ne znaš tko je to, odaberi Ne."
+              text="Vidjet će tvoj napredak i moći će uključiti razgovor sa suputnikom. Ako ne znaš tko je to, odaberi Ne."
             />
             <ErrorText error={link.error?.message} />
             <View style={{ gap: 12 }}>

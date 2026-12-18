@@ -50,7 +50,7 @@ export default function AddChild() {
             <Intro
               icon="check-bold"
               title={`Povezano: ${added.student.displayName}`}
-              text="Sada vidite napredak i možete uključiti razgovor s Hlapićem."
+              text="Sada vidite napredak i možete uključiti razgovor sa suputnikom."
             />
             <Button label="Gotovo" onPress={leave} />
           </>

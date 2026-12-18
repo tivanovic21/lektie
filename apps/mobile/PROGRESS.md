@@ -10,6 +10,7 @@ Branch `feature/mobile-app`, local only (not pushed, no PR yet).
 - Parents have the "Djeca" tab plus all normal tabs for their own reading.
 - Cartoon countryside map: solid road behind the reader, stepping stones ahead.
 - Three looks on the "Izgled" screen (`src/app/look.tsx`): Bajka, Pustolovina (default), Izlet. Colors in `src/theme.ts`; the choice is saved on the phone only, not on the server.
+- Dress the AI companion on "Uredi suputnika" (`src/app/outfit.tsx`, drawing in `src/ui/Companion.tsx`): 6 hats, 6 shirt and 6 bundle colors, all free. Saved on the phone only, like the look (`src/stored.ts`).
 - Parents: connect a child with a one-time code (the child types it and confirms the name), stats, AI switch, exam date, remove the connection. Optional PIN view on the child's phone.
 - Every API call is in `src/api.ts` with the real line commented out. `src/sampleApi.ts` stands in for the server; state resets when the app reloads.
 
@@ -17,13 +18,13 @@ Branch `feature/mobile-app`, local only (not pushed, no PR yet).
 
 - Not only for children: parents use the app on their own phone, manage their children and read books themselves.
 - The PIN view on the child's phone stays as an extra.
+- The companion ("Suputnik") is the AI who walks through the book with the reader. He is not Hlapić; never call him that.
 - iPhone only for now. Flow first, strict design after.
-- Looks are picked by the reader, never set by age. Later: customizable Hlapić.
+- Looks are picked by the reader, never set by age. Maybe later: unlock the companion's hats by finishing chapters.
 
 ## Next
 
-1. Customizable Hlapić.
-2. Small gap: a parent can't change their own reading goal date yet.
+1. Small gap: a parent can't change their own reading goal date yet.
 
 ## Good to know
 

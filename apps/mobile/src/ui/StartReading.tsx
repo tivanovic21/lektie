@@ -11,7 +11,7 @@ import { logout, useSession } from '@/session';
 import type { Id } from '@/types/lektie';
 import { font, radius, TAB_BAR_SPACE, useTheme } from '@/theme';
 import { Button } from '@/ui/Button';
-import { Hlapic } from '@/ui/MapScenery';
+import { Companion } from '@/ui/Companion';
 import { Tile } from '@/ui/Tile';
 
 /**
@@ -40,7 +40,7 @@ export function StartReading() {
     <View style={{ flex: 1, backgroundColor: th.background }}>
       <ScrollView contentContainerStyle={[styles.content, { paddingTop: top + 16 }]}>
         <View style={styles.hero}>
-          <Hlapic size={72} />
+          <Companion size={72} />
           <View style={{ flex: 1 }}>
             <Text accessibilityRole="header" style={[styles.title, { color: th.text }]}>
               Bok, {session?.user.displayName}!

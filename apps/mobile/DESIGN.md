@@ -1,6 +1,6 @@
 ---
 name: Lektie
-description: Hlapić's journey as a vivid cartoon countryside map with bright, chunky controls.
+description: The book as a journey on a vivid cartoon countryside map with bright, chunky controls.
 colors:
   primary: "#38A81A"
   primary-edge: "#2B8512"
@@ -126,9 +126,9 @@ components:
 
 ## Overview
 
-**Creative North Star: "Hlapić's Road"**
+**Creative North Star: "The Road Through the Book"**
 
-The book is a journey. The reader follows Hlapić's road across a cartoon countryside, one chapter node at a time: rolling hills in two greens, a river with a plank bridge, and one plump landmark per chapter (houses, haystacks, a windmill, trees, mushrooms). Landmarks are built like the buttons: simple rounded shapes, flat vivid colour, a darker bottom edge and a soft ground shadow. Nodes and Hlapić stay on top because they are larger and the only blue, gold and white things on the trail. Everything is drawn as SVG in `src/ui/MapScenery.tsx`.
+The book is a journey. The reader and their companion follow a road across a cartoon countryside, one chapter node at a time: rolling hills in two greens, a river with a plank bridge, and one plump landmark per chapter (houses, haystacks, a windmill, trees, mushrooms). Landmarks are built like the buttons: simple rounded shapes, flat vivid colour, a darker bottom edge and a soft ground shadow. Nodes and the companion stay on top because they are larger and the only blue, gold and white things on the trail. Everything is drawn as SVG in `src/ui/MapScenery.tsx`.
 
 The road carries meaning: solid where the reader has been, stepping stones ahead.
 
@@ -225,7 +225,10 @@ Chunky and pressable. 16px radius, min height 52px (48 + 4px edge), 10x16px padd
 - Pressed: edge collapses. Disabled: Fence face, Pencil label, no edge feedback.
 
 ### Map nodes (signature)
-Round 3D circles, 76px (final quiz trophy 92px) with an 8px bottom edge. Gold with a star = done; blue with book or pencil = current; Fence grey with a lock = locked. The next step wears a 7px white halo ring and a bouncing white "KRENI!" tooltip; Hlapić stands beside it. Every node has a screen-reader label with chapter, title and state.
+Round 3D circles, 76px (final quiz trophy 92px) with an 8px bottom edge. Gold with a star = done; blue with book or pencil = current; Fence grey with a lock = locked. The next step wears a 7px white halo ring and a bouncing white "KRENI!" tooltip; the companion stands beside it. Every node has a screen-reader label with chapter, title and state.
+
+### Companion (Suputnik)
+The AI companion who walks through the book with the reader. Not Hlapić: he is the hero of this one book, the companion stays for every book. Shown on the map, in chat, on empty screens and as the profile picture, always in the reader's outfit (hat, shirt, bundle). His face, apron and the bundle on a stick never change, so he stays recognisable. The same in all three looks.
 
 ### Bubbles
 Popover under a tapped node: Deep Blue (current), Gold (done) or Cloud grey (locked), 2px border plus 5px edge, 16px padding, Title + Body, then one white button.

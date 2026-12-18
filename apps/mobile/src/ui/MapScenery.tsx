@@ -342,37 +342,3 @@ function CartoonMap({ width: w, height, skyHeight: h, road, walked, riverAfter, 
     </Svg>
   );
 }
-
-/** Hlapić, the reading companion: on the map and as the chat avatar. 56x72 at size 56. */
-export function Hlapic({ size = 56 }: { size?: number }) {
-  return (
-    <Svg width={size} height={(size * 72) / 56} viewBox="0 0 56 72" pointerEvents="none" accessible={false}>
-      <Ellipse cx={28} cy={68} rx={16} ry={4} fill="rgba(0,0,0,0.15)" />
-      {/* bundle on a stick over his shoulder */}
-      <Path d="M18 34 L46 14" stroke="#8A5A2B" strokeWidth={3} strokeLinecap="round" />
-      <Path d="M46 13 L41 7 M46 13 L51 8" stroke="#A8443F" strokeWidth={3.5} strokeLinecap="round" />
-      <Path d="M46 12 C52 14 55 19 53 24 C51 28 41 28 39 24 C37 19 40 14 46 12 Z" fill="#C9564F" />
-      <Path d="M42 15 Q46 18 50 15" stroke="#A8443F" strokeWidth={2} fill="none" strokeLinecap="round" />
-      {/* legs and shoes */}
-      <Rect x={20} y={50} width={6} height={14} rx={3} fill="#4B5A8C" />
-      <Rect x={30} y={50} width={6} height={14} rx={3} fill="#4B5A8C" />
-      <Ellipse cx={22} cy={65} rx={6} ry={3.5} fill="#5A3A1E" />
-      <Ellipse cx={34} cy={65} rx={6} ry={3.5} fill="#5A3A1E" />
-      {/* apron over the shirt: a shoemaker's apprentice */}
-      <Rect x={16} y={30} width={24} height={24} rx={9} fill="#3B9BE0" />
-      <Rect x={20} y={36} width={16} height={18} rx={5} fill="#B07A45" />
-      {/* arm holding the stick */}
-      <Rect x={13} y={31} width={7} height={14} rx={3.5} fill="#3B9BE0" transform="rotate(-25 16 38)" />
-      {/* head, hair, cap */}
-      <Circle cx={28} cy={20} r={12} fill="#FFD2A8" />
-      <Path d="M16 18 Q28 4 40 18 Q34 12 28 13 Q21 12 16 18 Z" fill="#7A4A22" />
-      <Path d="M15 15 Q28 0 41 15 Z" fill="#2F7D3A" />
-      <Rect x={13} y={13} width={30} height={4} rx={2} fill="#246330" />
-      <Circle cx={24} cy={21} r={1.8} fill="#3A2A1E" />
-      <Circle cx={32} cy={21} r={1.8} fill="#3A2A1E" />
-      <Circle cx={21} cy={25} r={2.2} fill="#FF9AA2" opacity={0.7} />
-      <Circle cx={35} cy={25} r={2.2} fill="#FF9AA2" opacity={0.7} />
-      <Path d="M24.5 26 Q28 29 31.5 26" stroke="#3A2A1E" strokeWidth={1.8} fill="none" strokeLinecap="round" />
-    </Svg>
-  );
-}

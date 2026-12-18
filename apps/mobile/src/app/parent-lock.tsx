@@ -104,7 +104,7 @@ function EnterPin({ onUnlock, onForgot }: { onUnlock: (token: string) => void; o
       <Intro
         icon="lock"
         title="Unesite PIN"
-        text="Ovdje roditelji vide napredak i uključuju razgovor s Hlapićem."
+        text="Ovdje roditelji vide napredak i uključuju razgovor sa suputnikom."
       />
       <CodeInput
         length={4}

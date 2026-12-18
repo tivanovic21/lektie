@@ -327,9 +327,9 @@ function AiSwitch({ child: { student }, parentToken }: { child: ChildProgress; p
   return (
     <View style={{ gap: 8 }}>
       <View style={styles.aiRow}>
-        <Text style={[styles.heading, { color: th.text, flex: 1 }]}>Razgovor s Hlapićem (AI)</Text>
+        <Text style={[styles.heading, { color: th.text, flex: 1 }]}>Razgovor sa suputnikom (AI)</Text>
         <Switch
-          accessibilityLabel={`Razgovor s Hlapićem za: ${student.displayName}`}
+          accessibilityLabel={`Razgovor sa suputnikom za: ${student.displayName}`}
           value={on}
           disabled={toggle.isPending}
           onValueChange={(v) => toggle.mutate(v)}
@@ -337,7 +337,7 @@ function AiSwitch({ child: { student }, parentToken }: { child: ChildProgress; p
         />
       </View>
       <Text style={[styles.body, { color: th.textMuted }]}>
-        Hlapić zna knjigu samo do poglavlja koje je dijete pročitalo i ne piše zadaće. Ime, dob i škola
+        Suputnik zna knjigu samo do poglavlja koje je dijete pročitalo i ne piše zadaće. Ime, dob i škola
         nikad se ne šalju AI-u.
       </Text>
       {toggle.isError && (
@@ -405,7 +405,7 @@ function Disconnect({ child: { student } }: { child: ChildProgress }) {
   const ask = () =>
     Alert.alert(
       `Ukloniti vezu (${student.displayName})?`,
-      'Više nećete vidjeti napredak. Ako dijete nema drugog povezanog roditelja, isključuje se i razgovor s Hlapićem. Njegov napredak ostaje spremljen.',
+      'Više nećete vidjeti napredak. Ako dijete nema drugog povezanog roditelja, isključuje se i razgovor sa suputnikom. Njegov napredak ostaje spremljen.',
       [
         { text: 'Odustani', style: 'cancel' },
         { text: 'Ukloni', style: 'destructive', onPress: () => remove.mutate() },

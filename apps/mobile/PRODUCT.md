@@ -20,6 +20,8 @@ The app is not only for children: older students and adults use it too. The read
 
 Make sure the student reads and remembers the book. Flow: pick book + exam date -> the app plans the chapters -> the student reads -> short chapter quiz (6-10 items, 2-4 min) -> AI chat about the book -> final quiz. Missed questions come back in review. Success: the student reads every chapter, understands it, and is ready for the exam.
 
+The reader walks through the book with an AI companion ("Suputnik") whom they can dress up and talk to. The companion is not Hlapić or any other character from a book.
+
 ## Positioning
 
 Duolingo's method (short sessions, instant feedback, streaks, spaced review) applied to one specific school book. Every answer explains itself and points back to the chapter. The AI only knows the book up to the student's current chapter, so it cannot spoil or do homework.

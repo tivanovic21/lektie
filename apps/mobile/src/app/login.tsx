@@ -15,7 +15,7 @@ import * as api from '@/api';
 import { saveSession } from '@/session';
 import { font, radius, useTheme } from '@/theme';
 import { Button } from '@/ui/Button';
-import { Hlapic } from '@/ui/MapScenery';
+import { Companion } from '@/ui/Companion';
 
 /** Students and parents log in here; teachers and editors use Lektie Studio on the web. */
 export default function Login() {
@@ -46,7 +46,7 @@ export default function Login() {
         keyboardShouldPersistTaps="handled"
         contentContainerStyle={[styles.content, { paddingTop: top + 40, paddingBottom: bottom + 24 }]}>
         <View style={styles.hero}>
-          <Hlapic size={110} />
+          <Companion size={110} />
           <Text accessibilityRole="header" style={[styles.title, { color: th.text }]}>
             Lektie
           </Text>

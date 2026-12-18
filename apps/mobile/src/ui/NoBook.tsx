@@ -3,7 +3,7 @@ import { StyleSheet, Text, View } from 'react-native';
 
 import { font, TAB_BAR_SPACE, useTheme } from '@/theme';
 import { Button } from '@/ui/Button';
-import { Hlapic } from '@/ui/MapScenery';
+import { Companion } from '@/ui/Companion';
 
 /** Review and chat before a book is picked. Only parents get here: students pick a book first. */
 export function NoBook() {
@@ -11,7 +11,7 @@ export function NoBook() {
   const router = useRouter();
   return (
     <View style={[styles.root, { backgroundColor: th.background }]}>
-      <Hlapic size={96} />
+      <Companion size={96} />
       <Text accessibilityRole="header" style={[styles.title, { color: th.text }]}>
         Prvo odaberi knjigu
       </Text>
