@@ -13,6 +13,10 @@ export const DYES = {
 } as const;
 export type Dye = keyof typeof DYES;
 
+/** The first choice is the default. */
+export const WHO = { boy: 'Dječak', girl: 'Djevojčica' } as const;
+export type Who = keyof typeof WHO;
+
 export const HATS = {
   cap: 'Kapa',
   straw: 'Slamnati',
@@ -29,15 +33,24 @@ export type Top = keyof typeof TOPS;
 export const BAGS = { backpack: 'Ruksak', bundle: 'Zavežljaj' } as const;
 export type Bag = keyof typeof BAGS;
 
-export type Outfit = { hat: Hat; top: Top; shirt: Dye; bag: Bag; bagColor: Dye };
+export type Outfit = { who: Who; hat: Hat; top: Top; shirt: Dye; bag: Bag; bagColor: Dye };
 
 const savedOutfit = stored<Outfit>(
   'lektie.outfit',
-  { hat: 'cap', top: 'plain', shirt: 'blue', bag: 'backpack', bagColor: 'yellow' },
-  (o) => o.hat in HATS && o.top in TOPS && o.shirt in DYES && o.bag in BAGS && o.bagColor in DYES,
+  { who: 'boy', hat: 'cap', top: 'plain', shirt: 'blue', bag: 'backpack', bagColor: 'yellow' },
+  (o) => o.who in WHO && o.hat in HATS && o.top in TOPS && o.shirt in DYES && o.bag in BAGS && o.bagColor in DYES,
 );
 export const useOutfit = savedOutfit.use;
 export const setOutfit = savedOutfit.set;
+
+const NAMES = {
+  boy: { name: 'Suputnik', them: 'suputnika', toThem: 'suputniku', withThem: 'suputnikom' },
+  girl: { name: 'Suputnica', them: 'suputnicu', toThem: 'suputnici', withThem: 'suputnicom' },
+};
+/** What to call the reader's companion, in the Croatian cases the screens need. */
+export const useCompanionName = () => NAMES[useOutfit().who];
+
+const HAIR = { boy: '#7A4A22', girl: '#A5532A' };
 
 const HAT_DRAWING: Record<Hat, React.ReactNode> = {
   cap: (
@@ -79,18 +92,21 @@ const HAT_DRAWING: Record<Hat, React.ReactNode> = {
       <Circle cx={35} cy={12} r={1.5} fill="#3B9BE0" />
     </>
   ),
+  // the boy's hair; the girl's is in Companion
   none: (
-    <Path d="M15.6 20 Q13 8 25 7 Q27 4 31 4.5 Q30 6 30.5 7 Q43 8 40.4 20 Q38 14 33 13 Q24 15 21 13 Q17 15 15.6 20 Z" fill="#7A4A22" />
+    <Path d="M15.6 20 Q13 8 25 7 Q27 4 31 4.5 Q30 6 30.5 7 Q43 8 40.4 20 Q38 14 33 13 Q24 15 21 13 Q17 15 15.6 20 Z" fill={HAIR.boy} />
   ),
 };
 
-/** The AI companion who walks through the book with the reader (not Hlapić, the book's hero), in the reader's outfit. 56x72 at size 56; `head` shows only his head, square. */
+/** The AI companion who walks through the book with the reader (not Hlapić, the book's hero), in the reader's outfit. 56x72 at size 56; `head` shows only the head, square. */
 export function Companion({ size = 56, outfit, head }: { size?: number; outfit?: Outfit; head?: boolean }) {
   const own = useOutfit();
-  const { hat, top, shirt, bag, bagColor } = outfit ?? own;
+  const { who, hat, top, shirt, bag, bagColor } = outfit ?? own;
   const [cloth, seam] = DYES[shirt];
   const [sack, strap] = DYES[bagColor];
   const bundle = bag === 'bundle';
+  const girl = who === 'girl';
+  const hair = HAIR[who];
   return (
     <Svg
       width={size}
@@ -99,7 +115,7 @@ export function Companion({ size = 56, outfit, head }: { size?: number; outfit?:
       pointerEvents="none"
       accessible={false}>
       <Ellipse cx={28} cy={68} rx={16} ry={4} fill="rgba(0,0,0,0.15)" />
-      {/* bundle on a stick over his shoulder */}
+      {/* bundle on a stick over the shoulder */}
       {bundle && !head && (
         <G>
           <Path d="M18 34 L46 14" stroke="#8A5A2B" strokeWidth={3} strokeLinecap="round" />
@@ -141,10 +157,26 @@ export function Companion({ size = 56, outfit, head }: { size?: number; outfit?:
           <Rect x={36.5} y={32} width={7} height={15} rx={3.5} fill={cloth} transform="rotate(-10 40 34)" />
         </G>
       )}
+      {/* hair behind the head and two braids over the shoulders */}
+      {girl && (
+        <G>
+          <Path d="M14.6 25 Q13.4 16 16.5 12 H39.5 Q42.6 16 41.4 25 Z" fill={hair} />
+          <Path d="M16 23 Q12.5 29 14.5 35 M40 23 Q43.5 29 41.5 35" stroke={hair} strokeWidth={5.5} strokeLinecap="round" fill="none" />
+          <Path d="M14.5 37 L14 41.5 M41.5 37 L42 41.5" stroke={hair} strokeWidth={4.5} strokeLinecap="round" />
+          <Path d="M12 37 H17 M39 37 H44" stroke="#E5574C" strokeWidth={2.6} strokeLinecap="round" />
+        </G>
+      )}
       {/* head, hair, hat */}
       <Circle cx={28} cy={20} r={12} fill="#FFD2A8" />
-      <Path d="M16 18 Q28 4 40 18 Q34 12 28 13 Q21 12 16 18 Z" fill="#7A4A22" />
-      {HAT_DRAWING[hat]}
+      <Path d="M16 18 Q28 4 40 18 Q34 12 28 13 Q21 12 16 18 Z" fill={hair} />
+      {girl && hat === 'none' ? (
+        <G>
+          <Path d="M15.4 22 Q13 6 28 6 Q43 6 40.6 22 Q37.5 14.5 28 11.5 Q18.5 14.5 15.4 22 Z" fill={hair} />
+          <Path d="M28 6.5 V11" stroke="#7F3C1B" strokeWidth={1.2} strokeLinecap="round" />
+        </G>
+      ) : (
+        HAT_DRAWING[hat]
+      )}
       <Circle cx={24} cy={21} r={1.8} fill="#3A2A1E" />
       <Circle cx={32} cy={21} r={1.8} fill="#3A2A1E" />
       <Circle cx={21} cy={25} r={2.2} fill="#FF9AA2" opacity={0.7} />

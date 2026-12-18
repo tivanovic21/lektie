@@ -6,26 +6,35 @@ import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import { ScreenBar } from '@/parent/parts';
 import { font, MIN_TAP, radius, useTheme } from '@/theme';
-import { BAGS, Companion, DYES, HATS, setOutfit, TOPS, useOutfit, type Dye, type Outfit } from '@/ui/Companion';
+import { BAGS, Companion, DYES, HATS, setOutfit, TOPS, useCompanionName, useOutfit, WHO, type Dye, type Outfit } from '@/ui/Companion';
 
 /** Dress the companion. Every tap shows at once and everywhere in the app. */
 export default function OutfitScreen() {
   const th = useTheme();
   const router = useRouter();
   const outfit = useOutfit();
+  const { them } = useCompanionName();
   const wear = (change: Partial<Outfit>) => {
     Haptics.selectionAsync().catch(() => {});
     setOutfit({ ...outfit, ...change });
   };
   return (
     <View style={{ flex: 1, backgroundColor: th.background }}>
-      <ScreenBar title="Uredi suputnika" onClose={() => (router.canGoBack() ? router.back() : router.replace('/'))} />
-      {/* he stays in view while the choices scroll */}
+      <ScreenBar title={`Uredi ${them}`} onClose={() => (router.canGoBack() ? router.back() : router.replace('/'))} />
+      {/* stays in view while the choices scroll */}
       <View style={[styles.stage, { backgroundColor: th.map.sky }]}>
         <View style={[styles.hill, { backgroundColor: th.map.grass }]} />
         <Companion size={130} />
       </View>
       <ScrollView contentContainerStyle={styles.content}>
+        <Section title="Tko ide s tobom?">
+          <Choices
+            options={WHO}
+            value={outfit.who}
+            onPick={(who) => wear({ who })}
+            preview={(who) => <Companion head size={60} outfit={{ ...outfit, who }} />}
+          />
+        </Section>
         <Section title="Kapa">
           <Choices
             options={HATS}

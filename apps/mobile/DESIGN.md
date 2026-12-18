@@ -132,7 +132,7 @@ The book is a journey. The reader and their companion follow a road across a car
 
 The road carries meaning: solid where the reader has been, stepping stones ahead.
 
-### Three looks
+### Four looks
 
 The reader picks one under Profil (parents: Djeca) -> Izgled; it changes the whole app and stays on the phone. Names never mention age. Tokens are in `theme.ts` (`themes`), each with a night twin. The numbers in this file describe **Pustolovina**.
 
@@ -140,7 +140,8 @@ The reader picks one under Profil (parents: Djeca) -> Izgled; it changes the who
 |---|---|---|---|
 | **Bajka** (`fairytale`) | young children | same countryside in mint, pink and lavender, with a smiling sun (a sleeping moon at night), rainbow, flowers, castle | violet (#8F4BDB) instead of Path Blue |
 | **Pustolovina** (`adventure`), default | older children | cartoon countryside | as described here |
-| **Izlet** (`hiking`) | teens, adults | quiet hiking map with height lines and a dotted trail (`HikingMap.tsx`) | petrol (#2F7090) and forest green (#34795A), 2px edges, sentence-case labels, no bounce |
+| **Izlet** (`hiking`) | anyone | autumn in the mountains: snowy peaks, orange trees, cabins, a tent with a campfire, a turquoise river | teal (#0E8C94) instead of Path Blue |
+| **Suton** (`sunset`) | high school, adults | sunset over islands; the coast steps down in layers from coral to plum, with cypresses, stone houses and a lighthouse (`SunsetMap.tsx`) | navy (#3A4BA8) and a deeper green (#1F8A5C), 2px edges, sentence-case labels, no bounce |
 
 Right, wrong and done stay green, red and gold in every look. A map never changes without its controls: the muted map next to vivid buttons was rejected.
 
@@ -190,7 +191,7 @@ Saturated primaries with a darker "edge" and a pale "tint" for each accent; colo
 - **Label** (900, 17px, +0.6 tracking, UPPERCASE): button labels and the KRENI! tooltip.
 - **Caption** (800, 13-15px): tab labels, banner meta line.
 
-**The Uppercase Button Rule.** Button labels are uppercase Nunito Black (sentence case in Izlet, `th.caps`); body copy never is.
+**The Uppercase Button Rule.** Button labels are uppercase Nunito Black (sentence case in Suton, `th.caps`); body copy never is.
 
 ## Layout
 
@@ -228,7 +229,7 @@ Chunky and pressable. 16px radius, min height 52px (48 + 4px edge), 10x16px padd
 Round 3D circles, 76px (final quiz trophy 92px) with an 8px bottom edge. Gold with a star = done; blue with book or pencil = current; Fence grey with a lock = locked. The next step wears a 7px white halo ring and a bouncing white "KRENI!" tooltip; the companion stands beside it. Every node has a screen-reader label with chapter, title and state.
 
 ### Companion (Suputnik)
-The AI companion who walks through the book with the reader. Not Hlapić: he is the hero of this one book, the companion stays for every book. Shown on the map, in chat, on empty screens and as the profile picture, always in the reader's outfit (hat, shirt, bag). By default a little traveler with a yellow backpack. The apron and the bundle on a stick are options, never the default. His face and round shape never change, so he stays recognisable. The same in all three looks.
+The AI companion who walks through the book with the reader. Not Hlapić: he is the hero of this one book, the companion stays for every book. Shown on the map, in chat, on empty screens and as the profile picture, always in the reader's outfit (hat, shirt, bag). By default a little traveler with a yellow backpack. The apron and the bundle on a stick are options, never the default. A boy or a girl (two braids); the Croatian words follow: Suputnik / Suputnica. The face and round shape never change, so the companion stays recognisable. The same in all four looks.
 
 ### Voice
 The microphone takes the place of the send button while the message box is empty. While listening, the box becomes a Path Blue pill with moving bars, "Slušam…" and the time, between a grey ✕ and a green ✓. Spoken text is never sent by itself: "Provjeri tekst pa pošalji."
@@ -257,7 +258,7 @@ Deep Blue card at the top of the sky with the book title (Title, white) and "aut
 - **Do** pair colour with an icon or word for right/wrong and state.
 
 ### Don't:
-- **Don't** go toy-like on the Pustolovina map (smiling sun, faces on things, neon grass, striped highway), and don't go dusty or flat either: the user rejected both. The sun belongs to Bajka, the muted map to Izlet.
+- **Don't** go toy-like on the Pustolovina map (smiling sun, faces on things, neon grass, striped highway), and don't go dusty or flat either: the user rejected both. The sun belongs to Bajka, and no look is muted: a grown-up look is calmer in shape, not in colour.
 - **Don't** use emoji as icons.
 - **Don't** put white body text on Path Blue, Green or Red, or white anything on Gold.
 - **Don't** use red to alarm early: the exam countdown turns red only at 3 days or fewer.

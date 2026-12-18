@@ -21,7 +21,7 @@ import { dana, day, daysUntil } from '@/dates';
 import type { Chapter, Enrollment } from '@/types/lektie';
 import { font, MIN_TAP, radius, TAB_BAR_SPACE, useTheme } from '@/theme';
 import { Button } from '@/ui/Button';
-import { Companion } from '@/ui/Companion';
+import { Companion, useCompanionName } from '@/ui/Companion';
 import { MapScenery } from '@/ui/MapScenery';
 import { PathNode, type IconName, type NodeLook } from '@/ui/PathNode';
 import type { Point } from '@/ui/road';
@@ -53,6 +53,7 @@ const LOOK: Record<ChapterState, [IconName, NodeLook, string]> = {
 /** The book as a journey on a map, one node per chapter, ending in the final quiz. */
 export function JourneyMap() {
   const th = useTheme();
+  const companion = useCompanionName();
   const router = useRouter();
   const { width, height: screenHeight } = useWindowDimensions();
   const { top } = useSafeAreaInsets();
@@ -202,10 +203,10 @@ export function JourneyMap() {
             onPress={() => toggle('final')}
           />
 
-          {/* The companion walks beside the next step; tapping him opens the chat. */}
+          {/* The companion walks beside the next step; tapping them opens the chat. */}
           <Pressable
             accessibilityRole="button"
-            accessibilityLabel="Razgovaraj sa suputnikom"
+            accessibilityLabel={`Razgovaraj sa ${companion.withThem}`}
             onPress={() => router.navigate('/chat')}
             style={{
               position: 'absolute',
@@ -366,10 +367,10 @@ function BubbleText({
   );
 }
 
-/** "KRENI!" label above the next step. It bounces, except in the quiet hiking look. */
+/** "KRENI!" label above the next step. It bounces, except in the calmer sunset look. */
 function Tooltip({ x, y }: { x: number; y: number }) {
   const th = useTheme();
-  const still = th.look === 'hiking';
+  const still = th.look === 'sunset';
   const [bounce] = useState(() => new Animated.Value(0));
   const start = useCallback(
     (view: unknown) => {

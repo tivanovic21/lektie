@@ -10,7 +10,7 @@ import { dana } from '@/dates';
 import { logout, useSession } from '@/session';
 import { font, radius, TAB_BAR_SPACE, useTheme } from '@/theme';
 import { Button } from '@/ui/Button';
-import { Companion } from '@/ui/Companion';
+import { Companion, useCompanionName } from '@/ui/Companion';
 import { LinkTile } from '@/ui/LinkTile';
 
 type IconName = ComponentProps<typeof MaterialCommunityIcons>['name'];
@@ -22,6 +22,7 @@ export default function ProfileScreen() {
   const queryClient = useQueryClient();
   const router = useRouter();
   const { data: session } = useSession();
+  const { them } = useCompanionName();
   const { data: e } = useQuery({ queryKey: ['enrollment'], queryFn: api.getEnrollment });
 
   const stats: [IconName, string, string, string][] = e
@@ -40,7 +41,7 @@ export default function ProfileScreen() {
       <View style={styles.hero}>
         <Pressable
           accessibilityRole="button"
-          accessibilityLabel="Uredi suputnika"
+          accessibilityLabel={`Uredi ${them}`}
           onPress={() => router.push('/outfit')}>
           <View style={[styles.avatar, { backgroundColor: th.blueTint, borderColor: th.blue }]}>
             <Companion size={80} />
@@ -71,7 +72,7 @@ export default function ProfileScreen() {
 
       <View style={{ gap: 12 }}>
         <LinkTile icon="account-supervisor" label="Moji roditelji" href="/parents" />
-        <LinkTile icon="hat-fedora" label="Uredi suputnika" href="/outfit" />
+        <LinkTile icon="hat-fedora" label={`Uredi ${them}`} href="/outfit" />
         <LinkTile icon="palette" label="Izgled" href="/look" />
         <Button tone="neutral" label="Odjava" onPress={() => logout(queryClient)} />
       </View>

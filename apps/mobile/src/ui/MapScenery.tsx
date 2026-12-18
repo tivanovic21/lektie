@@ -1,8 +1,8 @@
 import Svg, { Circle, Ellipse, G, Path, Polygon, Rect } from 'react-native-svg';
 
-import { themes, type Theme } from '@/theme';
-import { HikingMap } from '@/ui/HikingMap';
+import { themes, type Look, type Theme } from '@/theme';
 import { crossing, curve, type MapProps } from '@/ui/road';
+import { SunsetMap } from '@/ui/SunsetMap';
 
 type Colors = Theme['map'];
 
@@ -168,8 +168,92 @@ const Castle = ({ c }: { c: Colors }) => (
   </>
 );
 
-/** Takes the haystacks' place in the fairytale. */
-const CASTLE: Item[] = [[Castle, 0, 24, 1.1]];
+const Cabin = ({ c }: { c: Colors }) => (
+  <>
+    <Shadow rx={36} c={c} />
+    <Rect x={13} y={-66} width={10} height={26} rx={2} fill={c.roofDark} />
+    <Rect x={-27} y={-34} width={54} height={35} rx={4} fill={c.trunkDark} />
+    {[-34, -25, -16, -7].map((y) => (
+      <Rect key={y} x={-27} y={y} width={54} height={6.5} rx={3} fill={c.trunk} />
+    ))}
+    <G strokeWidth={8} strokeLinejoin="round">
+      <Polygon points="0,-60 -31,-30 31,-30" fill={c.roofDark} stroke={c.roofDark} />
+      <Polygon points="0,-64 -31,-35 31,-35" fill={c.roof} stroke={c.roof} />
+    </G>
+    <Path d="M-17 1 V-20 H-3 V1 Z" fill={c.trunkDark} />
+    <Rect x={5} y={-23} width={14} height={13} rx={2} fill={c.hay} stroke={c.trunkDark} strokeWidth={2.5} />
+  </>
+);
+
+const Tent = ({ c }: { c: Colors }) => (
+  <>
+    <Shadow rx={38} c={c} />
+    <G strokeWidth={6} strokeLinejoin="round">
+      <Polygon points="-4,-44 -32,-1 32,-1" fill={c.roofDark} stroke={c.roofDark} />
+      <Polygon points="-4,-46 -32,-5 20,-5" fill={c.roof} stroke={c.roof} />
+    </G>
+    <Polygon points="-5,-34 -18,-2 8,-2" fill={c.trunkDark} />
+    <Polygon points="-5,-34 -18,-2 -9,-2" fill={c.hay} />
+  </>
+);
+
+const Campfire = ({ c }: { c: Colors }) => (
+  <>
+    <Shadow rx={18} c={c} />
+    <Path d="M0 -34 C4 -24 15 -20 12 -9 Q9 0 0 0 Q-9 0 -12 -9 C-13 -17 -6 -19 -5 -25 Q-2 -24 0 -34 Z" fill={c.roof} />
+    <Path d="M1 -20 C3 -14 8 -12 6 -6 Q4 -1 0 -1 Q-5 -1 -6 -6 C-6 -11 0 -13 1 -20 Z" fill={c.hay} />
+    <Path d="M-14 -1 L14 4 M14 -1 L-14 4" stroke={c.trunkDark} strokeWidth={6} strokeLinecap="round" />
+  </>
+);
+
+const Signpost = ({ c }: { c: Colors }) => (
+  <>
+    <Shadow rx={14} c={c} />
+    <Rect x={-4} y={-62} width={8} height={64} rx={3} fill={c.trunkDark} />
+    <Path d="M-18 -56 H16 L26 -47 L16 -38 H-18 Z" fill={c.hay} />
+    <Path d="M18 -34 H-14 L-24 -25 L-14 -16 H18 Z" fill={c.roof} />
+  </>
+);
+
+const Lookout = ({ c }: { c: Colors }) => (
+  <>
+    <Shadow rx={28} c={c} />
+    <Path d="M-14 -50 L-21 0 M14 -50 L21 0 M-17 -30 L19 -12 M17 -30 L-19 -12" stroke={c.trunkDark} strokeWidth={5} strokeLinecap="round" />
+    <Rect x={-19} y={-78} width={38} height={26} rx={3} fill={c.trunk} />
+    <Rect x={-12} y={-73} width={24} height={12} rx={2} fill={c.hay} />
+    <Rect x={-25} y={-56} width={50} height={8} rx={3} fill={c.trunkDark} />
+    <G strokeWidth={6} strokeLinejoin="round">
+      <Polygon points="0,-96 -24,-78 24,-78" fill={c.roofDark} stroke={c.roofDark} />
+      <Polygon points="0,-99 -24,-81 24,-81" fill={c.roof} stroke={c.roof} />
+    </G>
+  </>
+);
+
+/** What a look puts beside a chapter (by index) instead of the usual landmark. */
+const OWN_SCENES: Partial<Record<Look, Record<number, Item[]>>> = {
+  fairytale: { 2: [[Castle, 0, 24, 1.1]] },
+  hiking: {
+    0: [[Cabin, 6, 12, 1.15], [Bush, -22, 24, 0.65]],
+    2: [[Tent, 8, 8, 1.1], [Campfire, -24, 30, 0.8]],
+    4: [[Rock, 16, 14, 1.2], [Signpost, -14, 26, 1]],
+    5: [[Pine, 28, 10, 0.9], [Lookout, -2, 26, 1.1]],
+    8: [[Pine, 28, -6, 1.1], [Cabin, -2, 18, 1]],
+  },
+};
+
+/** A mountain with the light from the left and snow on top. */
+const Peak = ({ x, y, half: a, tall: t, c }: { x: number; y: number; half: number; tall: number; c: Colors }) => (
+  <G transform={`translate(${x} ${y})`}>
+    <Polygon points={`0,${-t} ${-a},0 ${a},0`} fill={c.rock} />
+    <Polygon points={`0,${-t} ${a * 0.12},${-t * 0.5} ${-a * 0.1},0 ${a},0`} fill={c.rockDark} />
+    <Polygon
+      points={[[0, 1], [0.38, 0.62], [0.2, 0.7], [0.06, 0.54], [-0.14, 0.7], [-0.38, 0.62]]
+        .map(([px, py]) => `${px * a},${-py * t}`)
+        .join(' ')}
+      fill={c.cloud}
+    />
+  </G>
+);
 
 const Flower = ({ color, c }: { color: string; c: Colors }) => (
   <>
@@ -206,16 +290,19 @@ const FairySky = ({ w, h, night, c }: { w: number; h: number; night: boolean; c:
 
 /** The map behind the chapter nodes, drawn in the reader's look. */
 export function MapScenery(props: MapProps) {
-  return props.theme.look === 'hiking' ? <HikingMap {...props} /> : <CartoonMap {...props} />;
+  return props.theme.look === 'sunset' ? <SunsetMap {...props} /> : <CartoonMap {...props} />;
 }
 
 /**
  * A cartoon countryside of rolling hills, one river and plump landmarks. The way already walked is a solid
- * road, the rest is a line of stepping stones. Fairytale adds a smiling sun, a rainbow, flowers and a castle.
+ * road, the rest is a line of stepping stones. Fairytale adds a smiling sun, a rainbow,
+ * flowers and a castle; hiking adds snowy peaks, a camp and autumn trees.
  */
 function CartoonMap({ width: w, height, skyHeight: h, road, walked, riverAfter, theme }: MapProps) {
   const c = theme.map;
   const fairy = theme.look === 'fairytale';
+  const hiking = theme.look === 'hiking';
+  const far = hiking ? h + 26 : h; // the far hills sit lower under the peaks
   const behind = curve(road.slice(0, walked + 1));
   const ahead = curve(road.slice(walked));
   const nodes = road.slice(1, -1);
@@ -228,14 +315,21 @@ function CartoonMap({ width: w, height, skyHeight: h, road, walked, riverAfter, 
     <Svg width={w} height={height} style={{ position: 'absolute' }} accessible={false}>
       <Rect width={w} height={height} fill={c.grass} />
       <Rect width={w} height={h} fill={c.sky} />
-      <Cloud x={w * 0.2} y={h - 92} s={0.9} c={c} />
+      <Cloud x={w * (hiking ? 0.34 : 0.2)} y={h - 92} s={hiking ? 0.6 : 0.9} c={c} />
       {fairy ? (
         <FairySky w={w} h={h} night={theme === themes.fairytale.dark} c={c} />
       ) : (
-        <Cloud x={w * 0.84} y={h - 84} s={0.7} c={c} />
+        <Cloud x={w * (hiking ? 0.67 : 0.84)} y={h - 84} s={hiking ? 0.5 : 0.7} c={c} />
+      )}
+      {hiking && (
+        <>
+          <Peak x={w * 0.5} y={h - 30} half={88} tall={58} c={c} />
+          <Peak x={w * 0.16} y={h - 30} half={98} tall={80} c={c} />
+          <Peak x={w * 0.84} y={h - 30} half={104} tall={74} c={c} />
+        </>
       )}
       <Path
-        d={`M0 ${h - 58} C${w * 0.14} ${h - 88} ${w * 0.3} ${h - 98} ${w * 0.46} ${h - 66} S${w * 0.78} ${h - 108} ${w} ${h - 70} V${h} H0 Z`}
+        d={`M0 ${far - 58} C${w * 0.14} ${far - 88} ${w * 0.3} ${far - 98} ${w * 0.46} ${far - 66} S${w * 0.78} ${far - 108} ${w} ${far - 70} V${h} H0 Z`}
         fill={c.hillFar}
       />
       <Path
@@ -325,7 +419,7 @@ function CartoonMap({ width: w, height, skyHeight: h, road, walked, riverAfter, 
 
       {nodes.map((p, i) => {
         const x = p.x > w / 2 ? w * 0.19 : w * 0.82;
-        return (fairy && i === 2 ? CASTLE : SCENES[i % SCENES.length]).map(([Draw, dx, dy, scale], j) => (
+        return (OWN_SCENES[theme.look]?.[i] ?? SCENES[i % SCENES.length]).map(([Draw, dx, dy, scale], j) => (
           <G key={`${i}-${j}`} transform={`translate(${x + dx} ${p.y + dy}) scale(${scale})`}>
             <Draw c={c} />
           </G>

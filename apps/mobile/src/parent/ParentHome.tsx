@@ -8,12 +8,14 @@ import { Children } from '@/parent/Children';
 import { logout, useSession } from '@/session';
 import { font, TAB_BAR_SPACE, useTheme } from '@/theme';
 import { Button } from '@/ui/Button';
+import { useCompanionName } from '@/ui/Companion';
 import { DateRow } from '@/ui/DateRow';
 import { LinkTile } from '@/ui/LinkTile';
 
 /** A parent's children and the goal for the parent's own reading, on the parent's own phone. */
 export function ParentHome() {
   const th = useTheme();
+  const { them } = useCompanionName();
   const { top } = useSafeAreaInsets();
   const router = useRouter();
   const queryClient = useQueryClient();
@@ -41,7 +43,7 @@ export function ParentHome() {
       )}
       <View style={{ gap: 12 }}>
         <Button label="Dodaj dijete" onPress={() => router.push('/add-child')} />
-        <LinkTile icon="hat-fedora" label="Uredi suputnika" href="/outfit" />
+        <LinkTile icon="hat-fedora" label={`Uredi ${them}`} href="/outfit" />
         <LinkTile icon="palette" label="Izgled" href="/look" />
         <Button tone="neutral" label="Odjava" onPress={() => logout(queryClient)} />
       </View>

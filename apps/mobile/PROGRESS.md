@@ -9,8 +9,8 @@ Branch `feature/mobile-app`, local only (not pushed, no PR yet).
 - Login (session in secure storage), start screen (book + exam date), map home, all six question types, chapter/review/final quiz, AI chat, profile, floating tab bar, dark mode.
 - Parents have the "Djeca" tab plus all normal tabs for their own reading.
 - Cartoon countryside map: solid road behind the reader, stepping stones ahead.
-- Three looks on the "Izgled" screen (`src/app/look.tsx`): Bajka, Pustolovina (default), Izlet. Colors in `src/theme.ts`; the choice is saved on the phone only, not on the server.
-- Dress the AI companion on "Uredi suputnika" (`src/app/outfit.tsx`, drawing in `src/ui/Companion.tsx`): 6 hats, plain shirt or apron, backpack or bundle on a stick, 6 colors each for shirt and bag, all free. The default is a traveler with a backpack; apron and bundle are only options, so he isn't taken for Hlapić. Saved on the phone only, like the look (`src/stored.ts`).
+- Four looks on the "Izgled" screen (`src/app/look.tsx`): Bajka, Pustolovina (default), Izlet, Suton (made for teens and adults, map in `src/ui/SunsetMap.tsx`). Colors in `src/theme.ts`; the choice is saved on the phone only, not on the server.
+- Dress the AI companion on "Uredi suputnika" (`src/app/outfit.tsx`, drawing in `src/ui/Companion.tsx`): boy or girl ("Suputnik" / "Suputnica", words from `useCompanionName`), 6 hats, plain shirt or apron, backpack or bundle on a stick, 6 colors each for shirt and bag, all free. The default is a traveler with a backpack; apron and bundle are only options, so he isn't taken for Hlapić. Saved on the phone only, like the look (`src/stored.ts`).
 - Voice in chat (`src/voice/`): tap the microphone, talk for up to 30 s, the text lands in the message box to check and send. Whisper runs on the phone; the sound stays in memory. The speech model (190 MB) is downloaded once, on first use.
 - Parents change their own reading goal date under "Djeca".
 - Parents: connect a child with a one-time code (the child types it and confirms the name), stats, AI switch, exam date, remove the connection. Optional PIN view on the child's phone.

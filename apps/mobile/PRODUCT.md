@@ -14,13 +14,13 @@ One custom, branded look shared by iOS and Android. Only native touches differ (
 - **Parents** use the app on their own phone with their own account. They can also read books themselves with everything students have (their own chat needs no permission). They connect a child with a one-time code that the child types in and confirms, and can remove the connection at any time. They see the child's progress, change the exam date and turn the AI chat on. Families that share one phone can open the same view on the child's phone with a 4-digit PIN.
 - Teachers and editors use the web app (Lektie Studio), not this one.
 
-The app is not only for children: older students and adults use it too. The reader picks one of three looks: Bajka (young children), Pustolovina (older children, default) or Izlet (teens and adults).
+The app is not only for children: older students and adults use it too. The reader picks one of four looks: Bajka (young children), Pustolovina (older children, default), Izlet (anyone who likes the mountains) or Suton (high school students and adults).
 
 ## Product Purpose
 
 Make sure the student reads and remembers the book. Flow: pick book + exam date -> the app plans the chapters -> the student reads -> short chapter quiz (6-10 items, 2-4 min) -> AI chat about the book -> final quiz. Missed questions come back in review. Success: the student reads every chapter, understands it, and is ready for the exam.
 
-The reader walks through the book with an AI companion ("Suputnik") whom they can dress up and talk to. The companion is not Hlapić or any other character from a book.
+The reader walks through the book with an AI companion ("Suputnik") whom they can dress up and talk to, a boy or a girl. The companion is not Hlapić or any other character from a book.
 
 ## Positioning
 

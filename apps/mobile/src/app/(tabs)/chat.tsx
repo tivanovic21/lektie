@@ -21,7 +21,7 @@ import { useSession } from '@/session';
 import type { ChatMessage, ChatReply, ChatStatus, Enrollment } from '@/types/lektie';
 import { font, radius, TAB_BAR_SPACE, useTheme } from '@/theme';
 import { Button } from '@/ui/Button';
-import { Companion } from '@/ui/Companion';
+import { Companion, useCompanionName } from '@/ui/Companion';
 import { NoBook } from '@/ui/NoBook';
 import { canListen } from '@/voice/speech';
 import { VoicePanel } from '@/voice/VoicePanel';
@@ -36,6 +36,7 @@ const SUGGESTIONS = [
 /** AI chat with the companion. The API decides what the AI knows (rule 3) and whether the chat is open. */
 export default function ChatScreen() {
   const th = useTheme();
+  const companion = useCompanionName();
   const router = useRouter();
   const { top } = useSafeAreaInsets();
   const queryClient = useQueryClient();
@@ -104,7 +105,7 @@ export default function ChatScreen() {
         </View>
         <View style={{ flex: 1, gap: 2 }}>
           <Text accessibilityRole="header" style={[styles.title, { color: th.text }]}>
-            Suputnik
+            {companion.name}
           </Text>
           <Text style={[styles.small, { color: th.textMuted }]}>{statusLine(chat)}</Text>
         </View>
@@ -130,7 +131,7 @@ export default function ChatScreen() {
             keyboardDismissMode="interactive"
             renderItem={({ item }) =>
               item.role === 'typing' ? (
-                <Bubble mine={false} text="Suputnik razmišlja…" muted />
+                <Bubble mine={false} text={`${companion.name} razmišlja…`} muted />
               ) : (
                 <Bubble mine={item.role === 'student'} text={item.content} />
               )
@@ -188,7 +189,7 @@ export default function ChatScreen() {
                 multiline
                 maxLength={MAX_LENGTH}
                 autoComplete="off"
-                accessibilityLabel="Poruka suputniku"
+                accessibilityLabel={`Poruka ${companion.toThem}`}
                 style={[
                   styles.input,
                   { color: th.text, borderColor: th.border, backgroundColor: th.surface },

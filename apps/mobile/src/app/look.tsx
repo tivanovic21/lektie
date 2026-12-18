@@ -10,7 +10,8 @@ import { MapScenery } from '@/ui/MapScenery';
 const LOOKS: [Look, string, string][] = [
   ['fairytale', 'Bajka', 'Duga, cvijeće i nasmijano sunce.'],
   ['adventure', 'Pustolovina', 'Živahan put preko brda i rijeke.'],
-  ['hiking', 'Izlet', 'Mirna planinarska karta.'],
+  ['hiking', 'Izlet', 'Planine, šator i jesenske boje.'],
+  ['sunset', 'Suton', 'Zalazak sunca nad morem i otocima.'],
 ];
 const PREVIEW = 154;
 
