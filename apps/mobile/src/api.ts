@@ -13,6 +13,8 @@ import type {
   ChildProgress,
   Enrollment,
   Id,
+  LinkCode,
+  LinkedParent,
   NewAttempt,
   NewEnrollment,
   ParentLock,
@@ -123,7 +125,40 @@ export async function setAiEnabled(studentId: Id, enabled: boolean, parentToken?
   return sampleApi.setAiEnabled(studentId, enabled);
 }
 
-// Parent lock on the child's phone.
+/** A new exam date. The API plans the unread chapters again. */
+export async function setExamDate(studentId: Id, examDate: string, parentToken?: string): Promise<Enrollment> {
+  // return http('PUT', `/parent/children/${studentId}/exam-date`, { examDate }, parentToken);
+  return sampleApi.setExamDate(examDate);
+}
+
+// Connecting a child: the parent creates a one-time code, the child types it and confirms.
+
+export async function createLinkCode(): Promise<LinkCode> {
+  // return http('POST', '/parent/link-codes');
+  return sampleApi.createLinkCode();
+}
+
+export async function removeChild(studentId: Id): Promise<void> {
+  // return http('DELETE', `/parent/children/${studentId}`);
+  return sampleApi.removeChild(studentId);
+}
+
+export async function getParents(): Promise<LinkedParent[]> {
+  // return http('GET', '/parent-links');
+  return sampleApi.parents(token);
+}
+
+export async function checkLinkCode(code: string): Promise<LinkedParent> {
+  // return http('POST', '/parent-links/check', { code });
+  return sampleApi.checkLinkCode(code);
+}
+
+export async function linkParent(code: string): Promise<LinkedParent[]> {
+  // return http('POST', '/parent-links', { code });
+  return sampleApi.linkParent(code, token);
+}
+
+// Parent lock on the child's phone (optional, for families that share one phone).
 
 export async function getParentLock(): Promise<ParentLock> {
   // return http('GET', '/parent-lock');

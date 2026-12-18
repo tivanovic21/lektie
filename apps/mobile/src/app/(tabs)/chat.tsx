@@ -97,7 +97,7 @@ export default function ChatScreen() {
         <Closed
           status={chat}
           onMap={() => router.navigate('/')}
-          onParent={() => router.push('/parent-lock')}
+          onParent={() => router.push('/parents')}
         />
       ) : (
         <KeyboardAvoidingView

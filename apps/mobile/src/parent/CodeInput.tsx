@@ -1,17 +1,20 @@
 import { useRef, useState } from 'react';
-import { Pressable, StyleSheet, TextInput, View } from 'react-native';
+import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 
-import { radius, useTheme } from '@/theme';
+import { font, radius, useTheme } from '@/theme';
 
-const LENGTH = 4;
-
-/** Four boxes over the phone's own number pad. Submits by itself on the last digit. */
-export function PinInput({
+/** One box per digit over the phone's own number pad. Submits by itself on the last digit. */
+export function CodeInput({
   label,
+  length,
+  secret,
   disabled,
   onComplete,
 }: {
   label: string;
+  length: number;
+  /** Show dots instead of digits (PIN). */
+  secret?: boolean;
   disabled?: boolean;
   onComplete: (pin: string) => void;
 }) {
@@ -20,7 +23,7 @@ export function PinInput({
   const [pin, setPin] = useState('');
   return (
     <Pressable accessible={false} onPress={() => input.current?.focus()} style={styles.boxes}>
-      {Array.from({ length: LENGTH }, (_, i) => (
+      {Array.from({ length }, (_, i) => (
         <View
           key={i}
           style={[
@@ -30,7 +33,12 @@ export function PinInput({
               borderColor: i === pin.length && !disabled ? th.blue : th.border,
             },
           ]}>
-          {i < pin.length && <View style={[styles.digit, { backgroundColor: th.text }]} />}
+          {i < pin.length &&
+            (secret ? (
+              <View style={[styles.dot, { backgroundColor: th.text }]} />
+            ) : (
+              <Text style={[styles.digit, { color: th.text }]}>{pin[i]}</Text>
+            ))}
         </View>
       ))}
       <TextInput
@@ -38,9 +46,9 @@ export function PinInput({
         accessibilityLabel={label}
         value={pin}
         onChangeText={(text) => {
-          const digits = text.replace(/\D/g, '').slice(0, LENGTH);
+          const digits = text.replace(/\D/g, '').slice(0, length);
           if (disabled) return;
-          if (digits.length < LENGTH) return setPin(digits);
+          if (digits.length < length) return setPin(digits);
           setPin('');
           onComplete(digits);
         }}
@@ -57,9 +65,10 @@ export function PinInput({
 }
 
 const styles = StyleSheet.create({
-  boxes: { flexDirection: 'row', justifyContent: 'center', gap: 12 },
+  boxes: { flexDirection: 'row', justifyContent: 'center', gap: 10 },
   box: {
-    width: 60,
+    flex: 1,
+    maxWidth: 60,
     height: 68,
     borderWidth: 2,
     borderBottomWidth: 4,
@@ -67,6 +76,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  digit: { width: 16, height: 16, borderRadius: 8 },
+  dot: { width: 16, height: 16, borderRadius: 8 },
+  digit: { fontFamily: font.black, fontSize: 28 },
   hidden: { position: 'absolute', width: '100%', height: '100%', color: 'transparent', opacity: 0.02 },
 });

@@ -1,5 +1,6 @@
 import { useQueryClient } from '@tanstack/react-query';
-import { ScrollView, StyleSheet, Text } from 'react-native';
+import { useRouter } from 'expo-router';
+import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Children } from '@/parent/Children';
@@ -11,17 +12,22 @@ import { Button } from '@/ui/Button';
 export default function Parent() {
   const th = useTheme();
   const { top, bottom } = useSafeAreaInsets();
+  const router = useRouter();
   const queryClient = useQueryClient();
   const { data: session } = useSession();
   return (
     <ScrollView
-      style={{ backgroundColor: th.background }}
-      contentContainerStyle={[styles.content, { paddingTop: top + 16, paddingBottom: bottom + 24 }]}>
+      // margin, not padding: text must not scroll under the clock
+      style={{ marginTop: top }}
+      contentContainerStyle={[styles.content, { paddingBottom: bottom + 24 }]}>
       <Text accessibilityRole="header" style={[styles.title, { color: th.text }]}>
         Bok, {session?.user.displayName}!
       </Text>
       <Children />
-      <Button tone="neutral" label="Odjava" onPress={() => logout(queryClient)} />
+      <View style={{ gap: 12 }}>
+        <Button label="Dodaj dijete" onPress={() => router.push('/add-child')} />
+        <Button tone="neutral" label="Odjava" onPress={() => logout(queryClient)} />
+      </View>
     </ScrollView>
   );
 }

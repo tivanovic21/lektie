@@ -15,7 +15,7 @@ import { Tile } from '@/ui/Tile';
 
 type IconName = ComponentProps<typeof MaterialCommunityIcons>['name'];
 
-/** The student's own progress, the door to the parent area, and logging out. */
+/** The student's own progress, connecting a parent, and logging out. */
 export default function ProfileScreen() {
   const th = useTheme();
   const { top } = useSafeAreaInsets();
@@ -62,10 +62,10 @@ export default function ProfileScreen() {
       </View>
 
       <View style={{ gap: 12 }}>
-        <Tile label="Za roditelje, zaključano PIN-om" onPress={() => router.push('/parent-lock')}>
+        <Tile label="Moji roditelji" onPress={() => router.push('/parents')}>
           <View style={styles.row}>
-            <MaterialCommunityIcons name="lock" size={26} color={th.blue} />
-            <Text style={[styles.rowText, { color: th.text }]}>Za roditelje</Text>
+            <MaterialCommunityIcons name="account-supervisor" size={28} color={th.blue} />
+            <Text style={[styles.rowText, { color: th.text }]}>Moji roditelji</Text>
             <MaterialCommunityIcons name="chevron-right" size={28} color={th.textMuted} />
           </View>
         </Tile>

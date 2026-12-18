@@ -7,6 +7,7 @@ import type {
   AnswerResult,
   Attempt,
   AttemptResult,
+  Chapter,
   ChatMessage,
   ChatReply,
   ChildProgress,
@@ -14,6 +15,8 @@ import type {
   Enrollment,
   Id,
   ItemResult,
+  LinkCode,
+  LinkedParent,
   NewAttempt,
   NewEnrollment,
   ParentLock,
@@ -38,12 +41,18 @@ export function currentEnrollment(token: string | null): Enrollment | null {
   return token?.endsWith(sample.newStudent.id) && !enrolled ? null : { ...sample.enrollment };
 }
 
+/** Spread chapters over the first 80% of the days; the rest is for review and the final quiz. */
+function plan(chapters: Chapter[], examDate: string): Chapter[] {
+  const days = Math.ceil(daysUntil(examDate) * 0.8);
+  return chapters.map((c, i) => ({
+    ...c,
+    plannedFor: isoDay(inDays(Math.floor((i * days) / chapters.length))),
+  }));
+}
+
 // ponytail: one sample enrollment, so a new one replaces Ana's until the app reloads
 export function enroll({ examDate }: NewEnrollment): Enrollment {
   enrolled = true;
-  // Spread the chapters over the first 80% of the days; the rest is for review and the final quiz.
-  const days = Math.ceil(daysUntil(examDate) * 0.8);
-  const count = sample.chapters.length;
   sample.chat.length = 0;
   missed = [];
   activeDays = [];
@@ -51,10 +60,7 @@ export function enroll({ examDate }: NewEnrollment): Enrollment {
   Object.assign(sample.enrollment, {
     examDate,
     startedAt: new Date().toISOString(),
-    chapters: sample.chapters.map((c, i) => ({
-      ...c,
-      plannedFor: isoDay(inDays(Math.floor((i * days) / count))),
-    })),
+    chapters: plan(sample.chapters, examDate),
     readChapters: [],
     masteredChapters: [],
     reviewDue: 0,
@@ -284,7 +290,7 @@ export function children(): ChildProgress[] {
       .filter((q) => missed.includes(q.id))
       .map((q) => ({ questionId: q.id, explanation: q.explanation, chapterNumber: q.refs[0].chapterNumber })),
   };
-  return [
+  const all: ChildProgress[] = [
     { student: { ...sample.student }, enrollment: { ...sample.enrollment }, stats },
     {
       student: { ...sample.newStudent },
@@ -292,6 +298,55 @@ export function children(): ChildProgress[] {
       stats: enrolled ? stats : { activeDays: [], quizzes: [], toReview: [] },
     },
   ];
+  return all.filter((c) => linked.has(c.student.id));
+}
+
+export function setExamDate(examDate: string): Enrollment {
+  const e = sample.enrollment;
+  const unread = plan(e.chapters.filter((c) => !e.readChapters.includes(c.number)), examDate);
+  e.examDate = examDate;
+  e.chapters = e.chapters.map((c) => unread.find((u) => u.id === c.id) ?? c);
+  return { ...e };
+}
+
+// Connecting a child with the parent's one-time code.
+
+const linked = new Set<Id>([sample.student.id]); // children connected to Mama
+let linkCode: LinkCode | null = null;
+
+const studentOf = (token: string | null) =>
+  token?.endsWith(sample.newStudent.id) ? sample.newStudent : sample.student;
+
+export function createLinkCode(): LinkCode {
+  linkCode = {
+    code: String(Math.floor(Math.random() * 1_000_000)).padStart(6, '0'),
+    expiresAt: new Date(Date.now() + 10 * 60_000).toISOString(),
+  };
+  return linkCode;
+}
+
+export function parents(token: string | null): LinkedParent[] {
+  return linked.has(studentOf(token).id)
+    ? [{ id: sample.parent.id, displayName: sample.parent.displayName }]
+    : [];
+}
+
+export function checkLinkCode(code: string): LinkedParent {
+  if (code !== linkCode?.code || Date.parse(linkCode.expiresAt) < Date.now())
+    throw new Error('Ovaj kod ne vrijedi. Provjeri brojke ili zamoli roditelja za novi.');
+  return { id: sample.parent.id, displayName: sample.parent.displayName };
+}
+
+export function linkParent(code: string, token: string | null): LinkedParent[] {
+  checkLinkCode(code);
+  linkCode = null; // works only once
+  linked.add(studentOf(token).id);
+  return parents(token);
+}
+
+export function removeChild(studentId: Id) {
+  setAiEnabled(studentId, false);
+  linked.delete(studentId);
 }
 
 export function setAiEnabled(studentId: Id, enabled: boolean): User {

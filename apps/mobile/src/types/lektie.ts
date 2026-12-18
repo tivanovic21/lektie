@@ -36,7 +36,25 @@ export interface ChildStats {
 }
 
 /**
- * The parent area on the child's phone, behind a 4-digit PIN.
+ * Connecting a child to a parent (parent_links): the parent gets a one-time code in their own app and the
+ * child types it in theirs.
+ * - POST /parent/link-codes (parent): new code, works once and for 10 minutes; replaces the previous one.
+ * - POST /parent-links/check { code } (student): whose code it is, so the child can confirm the person.
+ * - POST /parent-links { code } (student): connect. The API limits wrong codes per student.
+ * - DELETE /parent/children/{id} (parent): disconnect. The last parent leaving also turns the AI off (rule 5).
+ */
+export interface LinkCode {
+  code: string; // 6 digits
+  expiresAt: string; // ISO timestamp
+}
+
+export interface LinkedParent {
+  id: Id;
+  displayName: string;
+}
+
+/**
+ * Optional: the parent area on the child's phone, behind a 4-digit PIN.
  * - GET /parent-lock (student token): has a linked parent set a PIN?
  * - POST /parent-lock/unlock { pin } (student token): Session of that parent with a short-lived token.
  *   The API counts wrong PINs and blocks guessing.

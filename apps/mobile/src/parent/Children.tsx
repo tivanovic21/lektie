@@ -1,7 +1,17 @@
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
+import DateTimePicker from '@react-native-community/datetimepicker';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
-import { ActivityIndicator, Pressable, StyleSheet, Switch, Text, View } from 'react-native';
+import {
+  ActivityIndicator,
+  Alert,
+  Pressable,
+  StyleSheet,
+  Switch,
+  Text,
+  useColorScheme,
+  View,
+} from 'react-native';
 
 import * as api from '@/api';
 import { dana, day, daysUntil, inDays, isoDay, poglavlja } from '@/dates';
@@ -11,7 +21,7 @@ import { Button } from '@/ui/Button';
 
 /**
  * What a parent sees: progress, stats and the AI switch, one child at a time.
- * On the child's phone it gets the unlocked parent's token and shows only that child.
+ * On the child's phone it gets the unlocked parent's token and shows only that child, without disconnecting.
  */
 export function Children({ parentToken, onlyChild }: { parentToken?: string; onlyChild?: Id }) {
   const th = useTheme();
@@ -36,8 +46,9 @@ export function Children({ parentToken, onlyChild }: { parentToken?: string; onl
   if (!child)
     return (
       <Text style={[styles.body, { color: th.text }]}>
-        {onlyChild ? 'Ovo dijete nije povezano s vašim računom.' : 'Još nemate povezano dijete.'} Zamolite
-        učitelja da vas poveže.
+        {onlyChild
+          ? 'Ovo dijete nije povezano s vašim računom. Povežite ga kodom iz svoje aplikacije.'
+          : 'Još nemate povezano dijete. Dodajte ga kodom koji dijete upiše na svom mobitelu.'}
       </Text>
     );
 
@@ -101,6 +112,7 @@ function Child({
           </Text>
         </View>
         {e && <Overview enrollment={e} />}
+        {e && <ExamDate studentId={student.id} examDate={e.examDate} parentToken={parentToken} />}
       </View>
       {e && (
         <>
@@ -110,6 +122,7 @@ function Child({
         </>
       )}
       <AiSwitch child={child} parentToken={parentToken} />
+      {!parentToken && <Disconnect child={child} />}
     </>
   );
 }
@@ -336,6 +349,87 @@ function AiSwitch({ child: { student }, parentToken }: { child: ChildProgress; p
   );
 }
 
+/** The phone's own date pill. A new date plans the unread chapters again. */
+function ExamDate({
+  studentId,
+  examDate,
+  parentToken,
+}: {
+  studentId: Id;
+  examDate: string;
+  parentToken?: string;
+}) {
+  const th = useTheme();
+  const dark = useColorScheme() === 'dark';
+  const queryClient = useQueryClient();
+  const change = useMutation({
+    mutationFn: (date: string) => api.setExamDate(studentId, date, parentToken),
+    onSuccess: () =>
+      Promise.all([
+        queryClient.invalidateQueries({ queryKey: ['children'] }),
+        queryClient.invalidateQueries({ queryKey: ['enrollment'] }),
+      ]),
+  });
+  return (
+    <View style={{ gap: 4 }}>
+      <View style={styles.aiRow}>
+        <Text style={[styles.rowTitle, { color: th.text }]}>Datum ispita</Text>
+        <DateTimePicker
+          value={new Date(`${change.isPending ? change.variables : examDate}T00:00:00`)}
+          mode="date"
+          display="compact"
+          minimumDate={inDays(1)}
+          locale="hr-HR"
+          accentColor={th.blue}
+          themeVariant={dark ? 'dark' : 'light'}
+          disabled={change.isPending}
+          onValueChange={(_, date) => isoDay(date) !== examDate && change.mutate(isoDay(date))}
+        />
+      </View>
+      {change.isError && (
+        <Text accessibilityLiveRegion="polite" style={[styles.small, { color: th.danger }]}>
+          Datum nije spremljen. Pokušajte ponovno.
+        </Text>
+      )}
+    </View>
+  );
+}
+
+function Disconnect({ child: { student } }: { child: ChildProgress }) {
+  const th = useTheme();
+  const queryClient = useQueryClient();
+  const remove = useMutation({
+    mutationFn: () => api.removeChild(student.id),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['children'] }),
+  });
+  const ask = () =>
+    Alert.alert(
+      `Ukloniti vezu (${student.displayName})?`,
+      'Više nećete vidjeti napredak. Ako dijete nema drugog povezanog roditelja, isključuje se i razgovor s Hlapićem. Njegov napredak ostaje spremljen.',
+      [
+        { text: 'Odustani', style: 'cancel' },
+        { text: 'Ukloni', style: 'destructive', onPress: () => remove.mutate() },
+      ],
+    );
+  return (
+    <View>
+      <Pressable
+        accessibilityRole="button"
+        disabled={remove.isPending}
+        onPress={ask}
+        style={({ pressed }) => [styles.remove, pressed && { opacity: 0.5 }]}>
+        <MaterialCommunityIcons name="link-off" size={24} color={th.danger} />
+        <Text style={[styles.rowTitle, { color: th.danger }]}>Ukloni vezu s djetetom</Text>
+      </Pressable>
+      {remove.isError && (
+        <Text accessibilityLiveRegion="polite" style={[styles.small, { color: th.danger }]}>
+          Veza nije uklonjena. Pokušajte ponovno.
+        </Text>
+      )}
+    </View>
+  );
+}
+
 function Heading({ title, text }: { title: string; text: string }) {
   const th = useTheme();
   return (
@@ -380,5 +474,6 @@ const styles = StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 52, borderBottomWidth: 2 },
   rowTitle: { flex: 1, fontFamily: font.bold, fontSize: 17 },
   score: { fontFamily: font.black, fontSize: 19, fontVariant: ['tabular-nums'] },
+  remove: { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: MIN_TAP },
   aiRow: { flexDirection: 'row', alignItems: 'center', gap: 12 },
 });

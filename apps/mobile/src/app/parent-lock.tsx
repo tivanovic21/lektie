@@ -1,4 +1,3 @@
-import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import * as Haptics from 'expo-haptics';
 import { useRouter } from 'expo-router';
@@ -6,7 +5,6 @@ import { useCallback, useState } from 'react';
 import {
   ActivityIndicator,
   AppState,
-  Pressable,
   ScrollView,
   StyleSheet,
   Text,
@@ -17,20 +15,21 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import * as api from '@/api';
 import { Children } from '@/parent/Children';
-import { PinInput } from '@/parent/PinInput';
+import { CodeInput } from '@/parent/CodeInput';
+import { ErrorText, Intro, ScreenBar } from '@/parent/parts';
 import { useSession } from '@/session';
-import { font, MIN_TAP, radius, useTheme } from '@/theme';
+import { font, radius, useTheme } from '@/theme';
 import { Button } from '@/ui/Button';
 
 /**
- * The parent area on the child's phone, behind a PIN. The first time (or when the PIN is forgotten)
+ * Optional, for families that share one phone: the parent area on the child's phone, behind a PIN. The first time (or when the PIN is forgotten)
  * a parent logs in with their own account and picks the PIN. The parent's token lives only in this
  * screen's state: leaving the screen or the app locks it again.
  */
 export default function ParentLockScreen() {
   const th = useTheme();
   const router = useRouter();
-  const { top, bottom } = useSafeAreaInsets();
+  const { bottom } = useSafeAreaInsets();
   const { data: session } = useSession();
   const [parentToken, setParentToken] = useState<string | null>(null);
   const [forgot, setForgot] = useState(false);
@@ -58,19 +57,12 @@ export default function ParentLockScreen() {
 
   return (
     <View ref={lockInBackground} style={{ flex: 1, backgroundColor: th.background }}>
-      <View style={[styles.bar, { paddingTop: top + 4, borderColor: th.border }]}>
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel={parentToken ? 'Zaključaj i zatvori' : 'Zatvori'}
-          onPress={leave}
-          style={styles.close}>
-          <MaterialCommunityIcons name={parentToken ? 'lock' : 'close'} size={28} color={th.textMuted} />
-          {parentToken && <Text style={[styles.barAction, { color: th.textMuted }]}>Zaključaj</Text>}
-        </Pressable>
-        <Text accessibilityRole="header" style={[styles.barTitle, { color: th.text }]}>
-          Za roditelje
-        </Text>
-      </View>
+      <ScreenBar
+        title="Za roditelje"
+        onClose={leave}
+        closeIcon={parentToken ? 'lock' : 'close'}
+        closeText={parentToken ? 'Zaključaj' : undefined}
+      />
       <ScrollView
         keyboardShouldPersistTaps="handled"
         automaticallyAdjustKeyboardInsets
@@ -109,8 +101,18 @@ function EnterPin({ onUnlock, onForgot }: { onUnlock: (token: string) => void; o
   });
   return (
     <>
-      <Intro title="Unesite PIN" text="Ovdje roditelji vide napredak i uključuju razgovor s Hlapićem." />
-      <PinInput label="PIN, 4 znamenke" disabled={unlock.isPending} onComplete={unlock.mutate} />
+      <Intro
+        icon="lock"
+        title="Unesite PIN"
+        text="Ovdje roditelji vide napredak i uključuju razgovor s Hlapićem."
+      />
+      <CodeInput
+        length={4}
+        secret
+        label="PIN, 4 znamenke"
+        disabled={unlock.isPending}
+        onComplete={unlock.mutate}
+      />
       <ErrorText error={unlock.error?.message} />
       <Button tone="neutral" label="Zaboravljen PIN" onPress={onForgot} />
     </>
@@ -147,6 +149,7 @@ function SetUpPin({ onDone }: { onDone: (token: string) => void }) {
     return (
       <>
         <Intro
+          icon="lock"
           title="Postavite PIN"
           text="Prijavite se svojim roditeljskim računom, pa odaberite PIN za ovaj mobitel."
         />
@@ -181,8 +184,10 @@ function SetUpPin({ onDone }: { onDone: (token: string) => void }) {
 
   return pin === null ? (
     <>
-      <Intro title="Odaberite PIN" text="4 znamenke koje dijete ne zna." />
-      <PinInput
+      <Intro icon="lock" title="Odaberite PIN" text="4 znamenke koje dijete ne zna." />
+      <CodeInput
+        length={4}
+        secret
         key="choose"
         label="Novi PIN, 4 znamenke"
         onComplete={(value) => {
@@ -194,8 +199,10 @@ function SetUpPin({ onDone }: { onDone: (token: string) => void }) {
     </>
   ) : (
     <>
-      <Intro title="Ponovite PIN" text="Upišite isti PIN još jednom." />
-      <PinInput
+      <Intro icon="lock" title="Ponovite PIN" text="Upišite isti PIN još jednom." />
+      <CodeInput
+        length={4}
+        secret
         key="confirm"
         label="Ponovite PIN, 4 znamenke"
         disabled={save.isPending}
@@ -215,53 +222,9 @@ const wrong = () => {
   Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error).catch(() => {});
 };
 
-function Intro({ title, text }: { title: string; text: string }) {
-  const th = useTheme();
-  return (
-    <View style={styles.intro}>
-      <View style={[styles.badge, { backgroundColor: th.blueTint }]}>
-        <MaterialCommunityIcons name="lock" size={40} color={th.blue} />
-      </View>
-      <Text accessibilityRole="header" style={[styles.title, { color: th.text }]}>
-        {title}
-      </Text>
-      <Text style={[styles.body, styles.centered, { color: th.textMuted }]}>{text}</Text>
-    </View>
-  );
-}
-
-function ErrorText({ error }: { error?: string }) {
-  const th = useTheme();
-  if (!error) return null;
-  return (
-    <Text accessibilityLiveRegion="polite" style={[styles.error, { color: th.danger }]}>
-      {error}
-    </Text>
-  );
-}
-
 const styles = StyleSheet.create({
-  bar: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', borderBottomWidth: 2, paddingBottom: 4 },
-  close: {
-    position: 'absolute',
-    left: 8,
-    bottom: 4,
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 6,
-    minWidth: MIN_TAP,
-    minHeight: MIN_TAP,
-    paddingHorizontal: 10,
-  },
-  barTitle: { fontFamily: font.black, fontSize: 19, lineHeight: MIN_TAP },
-  barAction: { fontFamily: font.black, fontSize: 15 },
   content: { padding: 20, gap: 20 },
-  intro: { alignItems: 'center', gap: 6, paddingTop: 12 },
-  badge: { width: 80, height: 80, borderRadius: 40, alignItems: 'center', justifyContent: 'center', marginBottom: 6 },
-  title: { fontFamily: font.black, fontSize: 26 },
   body: { fontFamily: font.regular, fontSize: 17, lineHeight: 24 },
-  centered: { textAlign: 'center' },
-  error: { fontFamily: font.bold, fontSize: 15, textAlign: 'center' },
   input: {
     minHeight: 54,
     borderWidth: 2,
