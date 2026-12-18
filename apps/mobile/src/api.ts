@@ -15,6 +15,7 @@ import type {
   Id,
   NewAttempt,
   NewEnrollment,
+  ParentLock,
   Session,
   User,
 } from './types/lektie';
@@ -22,13 +23,18 @@ import type {
 const API_URL = process.env.EXPO_PUBLIC_API_URL ?? 'http://localhost:8081/api';
 let token: string | null = null;
 
-/** Calls the Mobile API and unwraps its { message, data } envelope. */
-export async function http<T>(method: string, path: string, body?: unknown): Promise<T> {
+/** Calls the Mobile API and unwraps its { message, data } envelope. `auth` overrides the logged-in user's token. */
+export async function http<T>(
+  method: string,
+  path: string,
+  body?: unknown,
+  auth: string | null = token,
+): Promise<T> {
   const res = await fetch(API_URL + path, {
     method,
     headers: {
       'Content-Type': 'application/json',
-      ...(token ? { Authorization: `Bearer ${token}` } : {}),
+      ...(auth ? { Authorization: `Bearer ${auth}` } : {}),
     },
     body: body === undefined ? undefined : JSON.stringify(body),
   });
@@ -105,13 +111,31 @@ export async function sendChat(enrollmentId: Id, content: string): Promise<ChatR
 }
 
 // Parent: sees linked children and turns the AI on or off (rule 5: only a linked parent may).
+// On the child's phone these run with the token from unlockParent, never with the child's own token.
 
-export async function getChildren(): Promise<ChildProgress[]> {
-  // return http('GET', '/parent/children');
+export async function getChildren(parentToken?: string): Promise<ChildProgress[]> {
+  // return http('GET', '/parent/children', undefined, parentToken);
   return sampleApi.children();
 }
 
-export async function setAiEnabled(studentId: Id, enabled: boolean): Promise<User> {
-  // return http('PUT', `/parent/children/${studentId}/ai`, { enabled });
-  return sampleApi.setAiEnabled(enabled);
+export async function setAiEnabled(studentId: Id, enabled: boolean, parentToken?: string): Promise<User> {
+  // return http('PUT', `/parent/children/${studentId}/ai`, { enabled }, parentToken);
+  return sampleApi.setAiEnabled(studentId, enabled);
+}
+
+// Parent lock on the child's phone.
+
+export async function getParentLock(): Promise<ParentLock> {
+  // return http('GET', '/parent-lock');
+  return sampleApi.parentLock();
+}
+
+export async function unlockParent(pin: string): Promise<Session> {
+  // return http('POST', '/parent-lock/unlock', { pin });
+  return sampleApi.unlockParent(pin);
+}
+
+export async function setParentPin(pin: string, parentToken: string): Promise<void> {
+  // return http('PUT', '/parent/pin', { pin }, parentToken);
+  return sampleApi.setParentPin(pin);
 }

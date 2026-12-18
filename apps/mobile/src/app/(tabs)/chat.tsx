@@ -94,7 +94,11 @@ export default function ChatScreen() {
       </View>
 
       {!chat.open ? (
-        <Closed status={chat} onMap={() => router.navigate('/')} />
+        <Closed
+          status={chat}
+          onMap={() => router.navigate('/')}
+          onParent={() => router.push('/parent-lock')}
+        />
       ) : (
         <KeyboardAvoidingView
           style={{ flex: 1 }}
@@ -188,7 +192,7 @@ const CLOSED: Record<
 > = {
   AI_DISABLED: {
     title: 'Razgovor još nije uključen',
-    text: 'Zamoli roditelja da ga uključi u svojoj aplikaciji.',
+    text: 'Zamoli roditelja da ga uključi.',
   },
   NOTHING_READ: {
     title: 'Prvo pročitaj 1. poglavlje',
@@ -203,9 +207,11 @@ const CLOSED: Record<
 function Closed({
   status,
   onMap,
+  onParent,
 }: {
   status: Extract<ChatStatus, { open: false }>;
   onMap: () => void;
+  onParent: () => void;
 }) {
   const th = useTheme();
   const { title, text } = CLOSED[status.reason];
@@ -216,6 +222,9 @@ function Closed({
       <Text style={[styles.body, { color: th.textMuted, textAlign: 'center' }]}>{text}</Text>
       {status.reason === 'NOTHING_READ' && (
         <Button label="Na putovanje" onPress={onMap} style={{ alignSelf: 'stretch' }} />
+      )}
+      {status.reason === 'AI_DISABLED' && (
+        <Button tone="blue" label="Za roditelje" onPress={onParent} style={{ alignSelf: 'stretch' }} />
       )}
     </View>
   );

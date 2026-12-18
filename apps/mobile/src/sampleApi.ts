@@ -10,10 +10,13 @@ import type {
   ChatMessage,
   ChatReply,
   ChildProgress,
+  ChildStats,
   Enrollment,
+  Id,
   ItemResult,
   NewAttempt,
   NewEnrollment,
+  ParentLock,
   Question,
   QuizQuestion,
   Session,
@@ -21,6 +24,15 @@ import type {
 } from './types/lektie';
 
 let enrolled = false; // Luka picked a book
+
+// What the parent's stats are made of. Ana missed the two chapter 1 questions, then passed the quiz.
+let missed: string[] = ['q-1', 'q-2'];
+let activeDays = [-3, -2, -1].map((n) => isoDay(inDays(n)));
+let quizzes: ChildStats['quizzes'] = [{ chapterId: 'ch-1', score: 2, maxScore: 2 }];
+
+const activeToday = () => {
+  activeDays = [...new Set([...activeDays, isoDay(inDays(0))])];
+};
 
 export function currentEnrollment(token: string | null): Enrollment | null {
   return token?.endsWith(sample.newStudent.id) && !enrolled ? null : { ...sample.enrollment };
@@ -33,6 +45,9 @@ export function enroll({ examDate }: NewEnrollment): Enrollment {
   const days = Math.ceil(daysUntil(examDate) * 0.8);
   const count = sample.chapters.length;
   sample.chat.length = 0;
+  missed = [];
+  activeDays = [];
+  quizzes = [];
   Object.assign(sample.enrollment, {
     examDate,
     startedAt: new Date().toISOString(),
@@ -44,7 +59,7 @@ export function enroll({ examDate }: NewEnrollment): Enrollment {
     masteredChapters: [],
     reviewDue: 0,
     streak: 0,
-    chat: { open: false, reason: 'NOTHING_READ' },
+    chat: { open: false, reason: sample.newStudent.aiEnabled ? 'NOTHING_READ' : 'AI_DISABLED' },
   } satisfies Partial<Enrollment>);
   return { ...sample.enrollment };
 }
@@ -53,6 +68,7 @@ export function markRead(chapterId: string): Enrollment {
   const e = sample.enrollment;
   const n = sample.chapters.find((c) => c.id === chapterId)!.number;
   e.readChapters = [...e.readChapters, n];
+  activeToday();
   // The AI now knows the book up to this chapter (rule 3).
   if (e.chat.open) e.chat = { ...e.chat, contextChapter: n };
   else if (e.chat.reason === 'NOTHING_READ') e.chat = { open: true, contextChapter: n, remainingToday: 20 };
@@ -61,7 +77,7 @@ export function markRead(chapterId: string): Enrollment {
 
 const attempts = new Map<
   string,
-  { kind: NewAttempt; questions: Question[]; correct: number; answered: Set<string> }
+  { kind: NewAttempt; questions: Question[]; answers: Map<string, boolean> }
 >();
 
 const shuffle = <T>(list: T[]) =>
@@ -178,9 +194,9 @@ export function start(kind: NewAttempt): Attempt {
   // Sample content only covers chapters 1-2, so other chapters get every sample question.
   const forChapter = kind.kind === 'chapter' ? all.filter((q) => q.chapterId === kind.chapterId) : [];
   const questions =
-    kind.kind === 'review' ? all.slice(0, sample.enrollment.reviewDue || 2) : forChapter.length ? forChapter : all;
+    kind.kind === 'review' ? all.filter((q) => missed.includes(q.id)) : forChapter.length ? forChapter : all;
   const id = `attempt-${Date.now()}`;
-  attempts.set(id, { kind, questions, correct: 0, answered: new Set() });
+  attempts.set(id, { kind, questions, answers: new Map() });
   return { id, kind: kind.kind, questions: questions.map(hide) };
 }
 
@@ -189,13 +205,14 @@ export function answer(attemptId: string, questionId: string, a: Answer): Answer
   const q = attempt.questions.find((x) => x.id === questionId)!;
   const result = grade(q, a);
   // Like the API: only the first answer to a question counts.
-  if (result.correct && !attempt.answered.has(questionId)) attempt.correct++;
-  attempt.answered.add(questionId);
+  if (!attempt.answers.has(questionId)) attempt.answers.set(questionId, result.correct);
   return { ...result, explanation: q.explanation, refs: q.refs };
 }
 
 export function finish(attemptId: string): AttemptResult {
-  const { kind, questions, correct } = attempts.get(attemptId)!;
+  const { kind, questions, answers } = attempts.get(attemptId)!;
+  const right = questions.filter((q) => answers.get(q.id)).map((q) => q.id);
+  const correct = right.length;
   const e = sample.enrollment;
   const maxScore = questions.length;
   const passed = correct >= Math.ceil(maxScore * 0.7);
@@ -203,8 +220,17 @@ export function finish(attemptId: string): AttemptResult {
     const n = sample.chapters.find((c) => c.id === kind.chapterId)!.number;
     if (!e.masteredChapters.includes(n)) e.masteredChapters = [...e.masteredChapters, n];
   }
-  e.reviewDue =
-    kind.kind === 'review' ? Math.max(0, e.reviewDue - correct) : e.reviewDue + maxScore - correct;
+  if (kind.kind !== 'review') {
+    const chapterId = kind.kind === 'chapter' ? kind.chapterId : null;
+    const best = quizzes.find((q) => q.chapterId === chapterId);
+    if (!best || correct > best.score)
+      quizzes = [...quizzes.filter((q) => q !== best), { chapterId, score: correct, maxScore }];
+  }
+  // Missed questions come back until they are answered right.
+  const wrong = questions.map((q) => q.id).filter((id) => !right.includes(id));
+  missed = [...new Set([...missed, ...wrong])].filter((id) => !right.includes(id));
+  e.reviewDue = missed.length;
+  activeToday();
   return { score: correct, maxScore, passed, enrollment: { ...e } };
 }
 
@@ -251,11 +277,27 @@ export function login(username: string, password: string): Session {
 }
 
 export function children(): ChildProgress[] {
-  return [{ student: { ...sample.student }, enrollment: { ...sample.enrollment } }];
+  const stats: ChildStats = {
+    activeDays,
+    quizzes,
+    toReview: sample.questions
+      .filter((q) => missed.includes(q.id))
+      .map((q) => ({ questionId: q.id, explanation: q.explanation, chapterNumber: q.refs[0].chapterNumber })),
+  };
+  return [
+    { student: { ...sample.student }, enrollment: { ...sample.enrollment }, stats },
+    {
+      student: { ...sample.newStudent },
+      enrollment: enrolled ? { ...sample.enrollment } : null,
+      stats: enrolled ? stats : { activeDays: [], quizzes: [], toReview: [] },
+    },
+  ];
 }
 
-export function setAiEnabled(enabled: boolean): User {
-  sample.student.aiEnabled = enabled;
+export function setAiEnabled(studentId: Id, enabled: boolean): User {
+  const student = studentId === sample.student.id ? sample.student : sample.newStudent;
+  student.aiEnabled = enabled;
+  if (student === sample.newStudent && !enrolled) return { ...student };
   const e = sample.enrollment;
   const n = Math.max(0, ...e.readChapters);
   e.chat = !enabled
@@ -263,5 +305,34 @@ export function setAiEnabled(enabled: boolean): User {
     : n === 0
       ? { open: false, reason: 'NOTHING_READ' }
       : { open: true, contextChapter: n, remainingToday: 20 };
-  return { ...sample.student };
+  return { ...student };
+}
+
+// Parent lock: the real API stores a hash and unblocks after a while.
+
+const MAX_TRIES = 5;
+let pin: string | null = null;
+let wrongPins = 0;
+
+export function parentLock(): ParentLock {
+  return { pinSet: pin !== null };
+}
+
+export function setParentPin(value: string) {
+  pin = value;
+  wrongPins = 0;
+}
+
+export function unlockParent(value: string): Session {
+  if (wrongPins < MAX_TRIES && value === pin) {
+    wrongPins = 0;
+    return login(sample.parent.username, sample.parent.username);
+  }
+  wrongPins++;
+  const left = MAX_TRIES - wrongPins;
+  throw new Error(
+    left > 0
+      ? `Krivi PIN. Preostalo pokušaja: ${left}.`
+      : 'Previše krivih pokušaja. Postavite novi PIN roditeljskom prijavom.',
+  );
 }

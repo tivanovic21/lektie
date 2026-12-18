@@ -1,5 +1,6 @@
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { useRouter } from 'expo-router';
 import type { ComponentProps } from 'react';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -10,14 +11,16 @@ import { logout, useSession } from '@/session';
 import { font, radius, TAB_BAR_SPACE, useTheme } from '@/theme';
 import { Button } from '@/ui/Button';
 import { Hlapic } from '@/ui/MapScenery';
+import { Tile } from '@/ui/Tile';
 
 type IconName = ComponentProps<typeof MaterialCommunityIcons>['name'];
 
-/** The student's own progress, and logging out. */
+/** The student's own progress, the door to the parent area, and logging out. */
 export default function ProfileScreen() {
   const th = useTheme();
   const { top } = useSafeAreaInsets();
   const queryClient = useQueryClient();
+  const router = useRouter();
   const { data: session } = useSession();
   const { data: e } = useQuery({ queryKey: ['enrollment'], queryFn: api.getEnrollment });
 
@@ -58,7 +61,16 @@ export default function ProfileScreen() {
         ))}
       </View>
 
-      <Button tone="neutral" label="Odjava" onPress={() => logout(queryClient)} />
+      <View style={{ gap: 12 }}>
+        <Tile label="Za roditelje, zaključano PIN-om" onPress={() => router.push('/parent-lock')}>
+          <View style={styles.row}>
+            <MaterialCommunityIcons name="lock" size={26} color={th.blue} />
+            <Text style={[styles.rowText, { color: th.text }]}>Za roditelje</Text>
+            <MaterialCommunityIcons name="chevron-right" size={28} color={th.textMuted} />
+          </View>
+        </Tile>
+        <Button tone="neutral" label="Odjava" onPress={() => logout(queryClient)} />
+      </View>
     </ScrollView>
   );
 }
@@ -88,5 +100,7 @@ const styles = StyleSheet.create({
     padding: 14,
     gap: 4,
   },
+  row: { flexDirection: 'row', alignItems: 'center', gap: 12 },
+  rowText: { flex: 1, fontFamily: font.black, fontSize: 17 },
   statValue: { fontFamily: font.black, fontSize: 24 },
 });

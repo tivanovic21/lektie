@@ -11,7 +11,7 @@ One custom, branded look shared by iOS and Android. Only native touches differ (
 ## Users
 
 - **Students, ages ~8-10** (grades 3-4, Croatian primary school) reading their lektira, *Čudnovate zgode šegrta Hlapića*, before a test or oral exam. They use the app in short sessions after reading a chapter on paper or as an e-book.
-- **Parents** log in with their own account on their own phone. They see their child's progress and turn the AI chat on.
+- **Parents** log in with their own account on their own phone, or open "Za roditelje" on the child's phone with a 4-digit PIN. They see their child's progress and turn the AI chat on.
 - Teachers and editors use the web app (Lektie Studio), not this one.
 
 ## Product Purpose

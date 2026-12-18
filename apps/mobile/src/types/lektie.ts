@@ -25,6 +25,25 @@ export interface Session {
 export interface ChildProgress {
   student: User;
   enrollment: Enrollment | null; // null = no book picked yet
+  stats: ChildStats;
+}
+
+export interface ChildStats {
+  activeDays: string[]; // YYYY-MM-DD within the last 7 days with a chapter read or a quiz done
+  quizzes: { chapterId: Id | null; score: number; maxScore: number }[]; // best finished attempt; null = final quiz
+  // Missed and not yet learned. Questions.explanation, because prompts like "Točno ili netočno?" say nothing alone.
+  toReview: { questionId: Id; explanation: string; chapterNumber: number }[];
+}
+
+/**
+ * The parent area on the child's phone, behind a 4-digit PIN.
+ * - GET /parent-lock (student token): has a linked parent set a PIN?
+ * - POST /parent-lock/unlock { pin } (student token): Session of that parent with a short-lived token.
+ *   The API counts wrong PINs and blocks guessing.
+ * - PUT /parent/pin { pin } (parent token): store only a hash.
+ */
+export interface ParentLock {
+  pinSet: boolean;
 }
 
 export interface Book {

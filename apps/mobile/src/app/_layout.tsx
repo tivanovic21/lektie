@@ -52,6 +52,7 @@ function Screens() {
           name="quiz"
           options={{ presentation: 'fullScreenModal', gestureEnabled: false }}
         />
+        <Stack.Screen name="parent-lock" />
       </Stack.Protected>
       <Stack.Protected guard={role === 'PARENT'}>
         <Stack.Screen name="parent" />
