@@ -2,7 +2,7 @@
 
 Read this first in a new chat. Update it with every commit that changes what is done or next. Keep it short: details are in the code and `git log`.
 
-Branch `feature/mobile-app`, local only (not pushed, no PR yet).
+Branch `feature/mobile-app`, [PR #3](https://github.com/tivanovic21/lektie/pull/3).
 
 ## Done
 
@@ -26,7 +26,7 @@ Branch `feature/mobile-app`, local only (not pushed, no PR yet).
 
 ## Next
 
-1. Try voice on a real iPhone: speed, children's voices, the microphone permission.
+1. Try voice on a real iPhone: speed, children's voices, the microphone permission. Installing with a free Apple account was refused by the phone (0xe8008018), so this needs another Apple account. Expo Go works for everything else.
 2. Connect the real Mobile API when it is ready.
 
 ## Good to know
