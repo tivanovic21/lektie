@@ -228,7 +228,7 @@ Chunky and pressable. 16px radius, min height 52px (48 + 4px edge), 10x16px padd
 Round 3D circles, 76px (final quiz trophy 92px) with an 8px bottom edge. Gold with a star = done; blue with book or pencil = current; Fence grey with a lock = locked. The next step wears a 7px white halo ring and a bouncing white "KRENI!" tooltip; the companion stands beside it. Every node has a screen-reader label with chapter, title and state.
 
 ### Companion (Suputnik)
-The AI companion who walks through the book with the reader. Not Hlapić: he is the hero of this one book, the companion stays for every book. Shown on the map, in chat, on empty screens and as the profile picture, always in the reader's outfit (hat, shirt, bundle). His face, apron and the bundle on a stick never change, so he stays recognisable. The same in all three looks.
+The AI companion who walks through the book with the reader. Not Hlapić: he is the hero of this one book, the companion stays for every book. Shown on the map, in chat, on empty screens and as the profile picture, always in the reader's outfit (hat, shirt, bag). By default a little traveler with a yellow backpack. The apron and the bundle on a stick are options, never the default. His face and round shape never change, so he stays recognisable. The same in all three looks.
 
 ### Voice
 The microphone takes the place of the send button while the message box is empty. While listening, the box becomes a Path Blue pill with moving bars, "Slušam…" and the time, between a grey ✕ and a green ✓. Spoken text is never sent by itself: "Provjeri tekst pa pošalji."

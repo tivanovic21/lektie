@@ -1,11 +1,12 @@
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import * as Haptics from 'expo-haptics';
 import { useRouter } from 'expo-router';
+import type { ReactNode } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import { ScreenBar } from '@/parent/parts';
 import { font, MIN_TAP, radius, useTheme } from '@/theme';
-import { Companion, DYES, HATS, setOutfit, useOutfit, type Dye, type Hat, type Outfit } from '@/ui/Companion';
+import { BAGS, Companion, DYES, HATS, setOutfit, TOPS, useOutfit, type Dye, type Outfit } from '@/ui/Companion';
 
 /** Dress the companion. Every tap shows at once and everywhere in the app. */
 export default function OutfitScreen() {
@@ -25,68 +26,111 @@ export default function OutfitScreen() {
         <Companion size={130} />
       </View>
       <ScrollView contentContainerStyle={styles.content}>
-        <View style={styles.section} accessibilityRole="radiogroup">
-          <Text accessibilityRole="header" style={[styles.heading, { color: th.text }]}>
-            Kapa
-          </Text>
-          <View style={styles.hats}>
-            {(Object.keys(HATS) as Hat[]).map((hat) => {
-              const on = outfit.hat === hat;
-              return (
-                <Pressable
-                  key={hat}
-                  accessibilityRole="radio"
-                  accessibilityLabel={HATS[hat]}
-                  accessibilityState={{ checked: on }}
-                  onPress={() => wear({ hat })}
-                  style={[
-                    styles.hat,
-                    {
-                      borderColor: on ? th.blue : th.border,
-                      backgroundColor: on ? th.blueTint : th.background,
-                      borderBottomWidth: th.depth,
-                    },
-                  ]}>
-                  <Companion head size={60} outfit={{ ...outfit, hat }} />
-                  <Text style={[styles.hatName, { color: th.text }]}>{HATS[hat]}</Text>
-                </Pressable>
-              );
-            })}
-          </View>
-        </View>
-        <Dyes title="Košulja" value={outfit.shirt} onPick={(shirt) => wear({ shirt })} />
-        <Dyes title="Zavežljaj" value={outfit.bundle} onPick={(bundle) => wear({ bundle })} />
+        <Section title="Kapa">
+          <Choices
+            options={HATS}
+            value={outfit.hat}
+            onPick={(hat) => wear({ hat })}
+            preview={(hat) => <Companion head size={60} outfit={{ ...outfit, hat }} />}
+          />
+        </Section>
+        <Section title="Košulja">
+          <Choices
+            options={TOPS}
+            value={outfit.top}
+            onPick={(top) => wear({ top })}
+            preview={(top) => <Companion size={48} outfit={{ ...outfit, top }} />}
+          />
+          <Dyes of="Košulja" value={outfit.shirt} onPick={(shirt) => wear({ shirt })} />
+        </Section>
+        <Section title="Torba">
+          <Choices
+            options={BAGS}
+            value={outfit.bag}
+            onPick={(bag) => wear({ bag })}
+            preview={(bag) => <Companion size={48} outfit={{ ...outfit, bag }} />}
+          />
+          <Dyes of="Torba" value={outfit.bagColor} onPick={(bagColor) => wear({ bagColor })} />
+        </Section>
       </ScrollView>
     </View>
   );
 }
 
-function Dyes({ title, value, onPick }: { title: string; value: Dye; onPick: (dye: Dye) => void }) {
+function Section({ title, children }: { title: string; children: ReactNode }) {
   const th = useTheme();
   return (
-    <View style={styles.section} accessibilityRole="radiogroup">
+    <View style={styles.section}>
       <Text accessibilityRole="header" style={[styles.heading, { color: th.text }]}>
         {title}
       </Text>
-      <View style={styles.dyes}>
-        {(Object.keys(DYES) as Dye[]).map((dye) => {
-          const on = value === dye;
-          const [color, edge, name] = DYES[dye];
-          return (
-            <Pressable
-              key={dye}
-              accessibilityRole="radio"
-              accessibilityLabel={`${title}: ${name} boja`}
-              accessibilityState={{ checked: on }}
-              onPress={() => onPick(dye)}
-              style={[styles.ring, { borderColor: on ? th.text : 'transparent' }]}>
-              <View style={[styles.dye, { backgroundColor: color, borderColor: edge, borderBottomWidth: th.depth }]}>
-                {on && <MaterialCommunityIcons name="check-bold" size={22} color="#FFFFFF" />}
-              </View>
-            </Pressable>
-          );
-        })}
-      </View>
+      {children}
+    </View>
+  );
+}
+
+/** Tiles with a small picture of the companion wearing each option. */
+function Choices<T extends string>({
+  options,
+  value,
+  onPick,
+  preview,
+}: {
+  options: Record<T, string>;
+  value: T;
+  onPick: (option: T) => void;
+  preview: (option: T) => ReactNode;
+}) {
+  const th = useTheme();
+  return (
+    <View style={styles.tiles} accessibilityRole="radiogroup">
+      {(Object.keys(options) as T[]).map((option) => {
+        const on = value === option;
+        return (
+          <Pressable
+            key={option}
+            accessibilityRole="radio"
+            accessibilityLabel={options[option]}
+            accessibilityState={{ checked: on }}
+            onPress={() => onPick(option)}
+            style={[
+              styles.tile,
+              {
+                borderColor: on ? th.blue : th.border,
+                backgroundColor: on ? th.blueTint : th.background,
+                borderBottomWidth: th.depth,
+              },
+            ]}>
+            {preview(option)}
+            <Text style={[styles.tileName, { color: th.text }]}>{options[option]}</Text>
+          </Pressable>
+        );
+      })}
+    </View>
+  );
+}
+
+function Dyes({ of, value, onPick }: { of: string; value: Dye; onPick: (dye: Dye) => void }) {
+  const th = useTheme();
+  return (
+    <View style={styles.dyes} accessibilityRole="radiogroup">
+      {(Object.keys(DYES) as Dye[]).map((dye) => {
+        const on = value === dye;
+        const [color, edge, name] = DYES[dye];
+        return (
+          <Pressable
+            key={dye}
+            accessibilityRole="radio"
+            accessibilityLabel={`${of}: ${name} boja`}
+            accessibilityState={{ checked: on }}
+            onPress={() => onPick(dye)}
+            style={[styles.ring, { borderColor: on ? th.text : 'transparent' }]}>
+            <View style={[styles.dye, { backgroundColor: color, borderColor: edge, borderBottomWidth: th.depth }]}>
+              {on && <MaterialCommunityIcons name="check-bold" size={22} color="#FFFFFF" />}
+            </View>
+          </Pressable>
+        );
+      })}
     </View>
   );
 }
@@ -97,8 +141,8 @@ const styles = StyleSheet.create({
   content: { padding: 20, paddingBottom: 48, gap: 22 },
   section: { gap: 10 },
   heading: { fontFamily: font.black, fontSize: 21 },
-  hats: { flexDirection: 'row', flexWrap: 'wrap', gap: 10 },
-  hat: {
+  tiles: { flexDirection: 'row', flexWrap: 'wrap', gap: 10 },
+  tile: {
     flexBasis: '30%',
     flexGrow: 1,
     alignItems: 'center',
@@ -107,7 +151,7 @@ const styles = StyleSheet.create({
     borderRadius: radius,
     paddingVertical: 8,
   },
-  hatName: { fontFamily: font.bold, fontSize: 15 },
+  tileName: { fontFamily: font.bold, fontSize: 15 },
   dyes: { flexDirection: 'row', justifyContent: 'space-between' },
   ring: { borderWidth: 3, borderRadius: 999, padding: 2 },
   dye: { width: MIN_TAP, height: MIN_TAP, borderRadius: MIN_TAP / 2, alignItems: 'center', justifyContent: 'center' },

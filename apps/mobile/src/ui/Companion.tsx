@@ -23,12 +23,18 @@ export const HATS = {
 } as const;
 export type Hat = keyof typeof HATS;
 
-export type Outfit = { hat: Hat; shirt: Dye; bundle: Dye };
+export const TOPS = { plain: 'Obična', apron: 'S pregačom' } as const;
+export type Top = keyof typeof TOPS;
+
+export const BAGS = { backpack: 'Ruksak', bundle: 'Zavežljaj' } as const;
+export type Bag = keyof typeof BAGS;
+
+export type Outfit = { hat: Hat; top: Top; shirt: Dye; bag: Bag; bagColor: Dye };
 
 const savedOutfit = stored<Outfit>(
   'lektie.outfit',
-  { hat: 'cap', shirt: 'blue', bundle: 'red' },
-  (o) => o.hat in HATS && o.shirt in DYES && o.bundle in DYES,
+  { hat: 'cap', top: 'plain', shirt: 'blue', bag: 'backpack', bagColor: 'yellow' },
+  (o) => o.hat in HATS && o.top in TOPS && o.shirt in DYES && o.bag in BAGS && o.bagColor in DYES,
 );
 export const useOutfit = savedOutfit.use;
 export const setOutfit = savedOutfit.set;
@@ -81,9 +87,10 @@ const HAT_DRAWING: Record<Hat, React.ReactNode> = {
 /** The AI companion who walks through the book with the reader (not Hlapić, the book's hero), in the reader's outfit. 56x72 at size 56; `head` shows only his head, square. */
 export function Companion({ size = 56, outfit, head }: { size?: number; outfit?: Outfit; head?: boolean }) {
   const own = useOutfit();
-  const { hat, shirt, bundle } = outfit ?? own;
-  const [cloth] = DYES[shirt];
-  const [sack, knot] = DYES[bundle];
+  const { hat, top, shirt, bag, bagColor } = outfit ?? own;
+  const [cloth, seam] = DYES[shirt];
+  const [sack, strap] = DYES[bagColor];
+  const bundle = bag === 'bundle';
   return (
     <Svg
       width={size}
@@ -93,12 +100,22 @@ export function Companion({ size = 56, outfit, head }: { size?: number; outfit?:
       accessible={false}>
       <Ellipse cx={28} cy={68} rx={16} ry={4} fill="rgba(0,0,0,0.15)" />
       {/* bundle on a stick over his shoulder */}
-      {!head && (
+      {bundle && !head && (
         <G>
           <Path d="M18 34 L46 14" stroke="#8A5A2B" strokeWidth={3} strokeLinecap="round" />
-          <Path d="M46 13 L41 7 M46 13 L51 8" stroke={knot} strokeWidth={3.5} strokeLinecap="round" />
+          <Path d="M46 13 L41 7 M46 13 L51 8" stroke={strap} strokeWidth={3.5} strokeLinecap="round" />
           <Path d="M46 12 C52 14 55 19 53 24 C51 28 41 28 39 24 C37 19 40 14 46 12 Z" fill={sack} />
-          <Path d="M42 15 Q46 18 50 15" stroke={knot} strokeWidth={2} fill="none" strokeLinecap="round" />
+          <Path d="M42 15 Q46 18 50 15" stroke={strap} strokeWidth={2} fill="none" strokeLinecap="round" />
+        </G>
+      )}
+      {/* backpack with a rolled blanket on top */}
+      {!bundle && (
+        <G>
+          <Rect x={7.5} y={32} width={41} height={21} rx={9} fill={strap} />
+          <Rect x={7.5} y={31} width={41} height={19} rx={9} fill={sack} />
+          <Rect x={9} y={26} width={38} height={8} rx={4} fill={strap} />
+          <Circle cx={12.8} cy={30} r={2} fill={sack} />
+          <Circle cx={43.2} cy={30} r={2} fill={sack} />
         </G>
       )}
       {/* legs and shoes */}
@@ -106,11 +123,24 @@ export function Companion({ size = 56, outfit, head }: { size?: number; outfit?:
       <Rect x={30} y={50} width={6} height={14} rx={3} fill="#4B5A8C" />
       <Ellipse cx={22} cy={65} rx={6} ry={3.5} fill="#5A3A1E" />
       <Ellipse cx={34} cy={65} rx={6} ry={3.5} fill="#5A3A1E" />
-      {/* apron over the shirt */}
       <Rect x={16} y={30} width={24} height={24} rx={9} fill={cloth} />
-      <Rect x={20} y={36} width={16} height={18} rx={5} fill="#B07A45" />
-      {/* arm holding the stick */}
-      <Rect x={13} y={31} width={7} height={14} rx={3.5} fill={cloth} transform="rotate(-25 16 38)" />
+      {top === 'apron' ? (
+        <Rect x={20} y={36} width={16} height={18} rx={5} fill="#B07A45" />
+      ) : (
+        <Path d="M24 43 H32 V47 Q32 49.5 28 49.5 Q24 49.5 24 47 Z" fill={seam} />
+      )}
+      {bundle ? (
+        // the arm holding the stick
+        <Rect x={13} y={31} width={7} height={14} rx={3.5} fill={cloth} transform="rotate(-25 16 38)" />
+      ) : (
+        <G>
+          <Path d="M21.5 32 V42 M34.5 32 V42" stroke={strap} strokeWidth={3.4} strokeLinecap="round" />
+          <Circle cx={13.2} cy={47.5} r={3.2} fill="#FFD2A8" />
+          <Circle cx={42.8} cy={47.5} r={3.2} fill="#FFD2A8" />
+          <Rect x={12.5} y={32} width={7} height={15} rx={3.5} fill={cloth} transform="rotate(10 16 34)" />
+          <Rect x={36.5} y={32} width={7} height={15} rx={3.5} fill={cloth} transform="rotate(-10 40 34)" />
+        </G>
+      )}
       {/* head, hair, hat */}
       <Circle cx={28} cy={20} r={12} fill="#FFD2A8" />
       <Path d="M16 18 Q28 4 40 18 Q34 12 28 13 Q21 12 16 18 Z" fill="#7A4A22" />
