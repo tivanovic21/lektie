@@ -4,10 +4,11 @@ import {
   Nunito_900Black,
   useFonts,
 } from '@expo-google-fonts/nunito';
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { QueryClient, QueryClientProvider, useQuery } from '@tanstack/react-query';
 import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 
+import * as api from '@/api';
 import { useSession } from '@/session';
 import { useTheme } from '@/theme';
 
@@ -24,18 +25,27 @@ export default function RootLayout() {
   );
 }
 
-/** Logged out: login. Students: map, tabs and quizzes. Parents: their children's progress. */
+/** Logged out: login. Students: pick a book, then map, tabs and quizzes. Parents: their children's progress. */
 function Screens() {
   const th = useTheme();
   const { data: session, isPending } = useSession();
-  if (isPending) return null;
   const role = session?.user.role;
+  const { data: enrollment } = useQuery({
+    queryKey: ['enrollment'],
+    queryFn: api.getEnrollment,
+    enabled: role === 'STUDENT',
+  });
+  if (isPending) return null;
+  const needsBook = enrollment === null; // undefined = still loading, the tabs show that
   return (
     <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: th.background } }}>
       <Stack.Protected guard={!session}>
         <Stack.Screen name="login" />
       </Stack.Protected>
-      <Stack.Protected guard={role === 'STUDENT'}>
+      <Stack.Protected guard={role === 'STUDENT' && needsBook}>
+        <Stack.Screen name="start" />
+      </Stack.Protected>
+      <Stack.Protected guard={role === 'STUDENT' && !needsBook}>
         <Stack.Screen name="(tabs)" />
         {/* a swipe back must not silently throw away a quiz */}
         <Stack.Screen

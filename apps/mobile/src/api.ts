@@ -7,12 +7,14 @@ import type {
   AnswerResult,
   Attempt,
   AttemptResult,
+  Book,
   ChatMessage,
   ChatReply,
   ChildProgress,
   Enrollment,
   Id,
   NewAttempt,
+  NewEnrollment,
   Session,
   User,
 } from './types/lektie';
@@ -32,7 +34,7 @@ export async function http<T>(method: string, path: string, body?: unknown): Pro
   });
   const json = res.status === 204 ? null : await res.json().catch(() => null);
   if (!res.ok) throw new Error(json?.message ?? `${method} ${path} -> ${res.status}`);
-  return json?.data as T;
+  return (json?.data ?? null) as T; // React Query does not accept undefined
 }
 
 export function setToken(value: string | null) {
@@ -46,9 +48,21 @@ export async function login(login: string, password: string): Promise<Session> {
   return sampleApi.login(login, password);
 }
 
-export async function getEnrollment(): Promise<Enrollment> {
+/** Published books to choose from. */
+export async function getBooks(): Promise<Book[]> {
+  // return http('GET', '/books');
+  return [sample.book];
+}
+
+/** The book being read now; null until the student picks one. */
+export async function getEnrollment(): Promise<Enrollment | null> {
   // return http('GET', '/enrollments/current');
-  return { ...sample.enrollment };
+  return sampleApi.currentEnrollment(token);
+}
+
+export async function createEnrollment(enrollment: NewEnrollment): Promise<Enrollment> {
+  // return http('POST', '/enrollments', enrollment);
+  return sampleApi.enroll(enrollment);
 }
 
 export async function markChapterRead(enrollmentId: Id, chapterId: Id): Promise<Enrollment> {

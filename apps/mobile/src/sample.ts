@@ -3,12 +3,21 @@
 import type { Book, Chapter, ChatMessage, Enrollment, Question, User } from './types/lektie';
 
 // Demo accounts, the same as the Web API's DataInitializer: Student/student and Parent/parent.
+// Novi/novi exists only here: a student who has not picked a book yet.
 
 export const student: User = {
   id: 'user-ana',
   role: 'STUDENT',
   username: 'student',
   displayName: 'Ana',
+  aiEnabled: true,
+};
+
+export const newStudent: User = {
+  id: 'user-luka',
+  role: 'STUDENT',
+  username: 'novi',
+  displayName: 'Luka',
   aiEnabled: true,
 };
 

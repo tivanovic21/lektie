@@ -4,6 +4,16 @@ export const day = (iso: string) => {
   return `${+d}. ${+m}.`;
 };
 
+/** Local date `n` days from today. */
+export const inDays = (n: number) => {
+  const d = new Date();
+  return new Date(d.getFullYear(), d.getMonth(), d.getDate() + n);
+};
+
+/** Date -> "2026-12-08", in the phone's time zone (toISOString would shift the day). */
+export const isoDay = (d: Date) =>
+  [d.getFullYear(), d.getMonth() + 1, d.getDate()].map((n) => String(n).padStart(2, '0')).join('-');
+
 export const daysUntil = (iso: string) => {
   const today = new Date();
   today.setHours(0, 0, 0, 0);

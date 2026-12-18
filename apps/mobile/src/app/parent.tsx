@@ -7,7 +7,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import * as api from '@/api';
 import { dana, day, daysUntil } from '@/dates';
 import { logout, useSession } from '@/session';
-import type { ChildProgress } from '@/types/lektie';
+import type { ChildProgress, Enrollment } from '@/types/lektie';
 import { font, radius, useTheme } from '@/theme';
 import { Button } from '@/ui/Button';
 
@@ -59,17 +59,46 @@ function ChildCard({ child: { student, enrollment: e } }: { child: ChildProgress
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ['children'] }),
   });
   const aiOn = toggle.isPending ? toggle.variables : student.aiEnabled;
-  const exam = daysUntil(e.examDate);
-  const read = e.readChapters.length;
-  const total = e.chapters.length;
 
   return (
     <View style={[styles.card, { backgroundColor: th.background, borderColor: th.border }]}>
       <View style={{ gap: 2 }}>
         <Text style={[styles.name, { color: th.text }]}>{student.displayName}</Text>
-        <Text style={[styles.body, { color: th.textMuted }]}>{e.book.title}</Text>
+        <Text style={[styles.body, { color: th.textMuted }]}>{e ? e.book.title : 'Još nije odabrana knjiga.'}</Text>
       </View>
 
+      {e && <Progress enrollment={e} />}
+
+      <View style={[styles.aiRow, { borderColor: th.border }]}>
+        <View style={{ flex: 1, gap: 4 }}>
+          <Text style={[styles.aiTitle, { color: th.text }]}>Razgovor s Hlapićem (AI)</Text>
+          <Text style={[styles.small, { color: th.textMuted }]}>
+            Hlapić zna knjigu samo do poglavlja koje je dijete pročitalo i ne piše zadaće. Ime, dob i
+            škola nikad se ne šalju AI-u.
+          </Text>
+        </View>
+        <Switch
+          accessibilityLabel={`Razgovor s Hlapićem za ${student.displayName}`}
+          value={aiOn}
+          disabled={toggle.isPending}
+          onValueChange={(v) => toggle.mutate(v)}
+          trackColor={{ true: th.primary }}
+        />
+      </View>
+      {toggle.isError && (
+        <Text style={[styles.small, { color: th.danger }]}>Promjena nije spremljena. Pokušajte ponovno.</Text>
+      )}
+    </View>
+  );
+}
+
+function Progress({ enrollment: e }: { enrollment: Enrollment }) {
+  const th = useTheme();
+  const exam = daysUntil(e.examDate);
+  const read = e.readChapters.length;
+  const total = e.chapters.length;
+  return (
+    <>
       <View style={{ gap: 6 }}>
         <View
           accessible
@@ -94,27 +123,7 @@ function ChildCard({ child: { student, enrollment: e } }: { child: ChildProgress
           value={exam > 0 ? `za ${dana(exam)}` : 'danas'}
         />
       </View>
-
-      <View style={[styles.aiRow, { borderColor: th.border }]}>
-        <View style={{ flex: 1, gap: 4 }}>
-          <Text style={[styles.aiTitle, { color: th.text }]}>Razgovor s Hlapićem (AI)</Text>
-          <Text style={[styles.small, { color: th.textMuted }]}>
-            Hlapić zna knjigu samo do poglavlja koje je dijete pročitalo i ne piše zadaće. Ime, dob i
-            škola nikad se ne šalju AI-u.
-          </Text>
-        </View>
-        <Switch
-          accessibilityLabel={`Razgovor s Hlapićem za ${student.displayName}`}
-          value={aiOn}
-          disabled={toggle.isPending}
-          onValueChange={(v) => toggle.mutate(v)}
-          trackColor={{ true: th.primary }}
-        />
-      </View>
-      {toggle.isError && (
-        <Text style={[styles.small, { color: th.danger }]}>Promjena nije spremljena. Pokušajte ponovno.</Text>
-      )}
-    </View>
+    </>
   );
 }
 

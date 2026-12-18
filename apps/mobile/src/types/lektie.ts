@@ -24,7 +24,7 @@ export interface Session {
 /** What a parent sees for each linked child (GET /parent/children). */
 export interface ChildProgress {
   student: User;
-  enrollment: Enrollment;
+  enrollment: Enrollment | null; // null = no book picked yet
 }
 
 export interface Book {
@@ -161,6 +161,12 @@ export interface Enrollment {
   reviewDue: number; // missed questions waiting for review today
   streak: number; // days in a row with a chapter read or a quiz done
   chat: ChatStatus;
+}
+
+/** POST /enrollments: pick a book and exam date. The API plans the chapters (Chapter.plannedFor). */
+export interface NewEnrollment {
+  bookId: Id;
+  examDate: string; // YYYY-MM-DD, after today
 }
 
 /** Why the AI chat is closed, or how far into the book it knows (rule 3: never past chapter N). */

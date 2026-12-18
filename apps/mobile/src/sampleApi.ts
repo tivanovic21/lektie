@@ -1,5 +1,6 @@
 // Stand-in for the Mobile API (mark chapters read, quiz grading, AI chat), used only while
 // src/api.ts returns sample data. Delete each part once its endpoint exists.
+import { daysUntil, inDays, isoDay } from './dates';
 import * as sample from './sample';
 import type {
   Answer,
@@ -12,11 +13,41 @@ import type {
   Enrollment,
   ItemResult,
   NewAttempt,
+  NewEnrollment,
   Question,
   QuizQuestion,
   Session,
   User,
 } from './types/lektie';
+
+let enrolled = false; // Luka picked a book
+
+export function currentEnrollment(token: string | null): Enrollment | null {
+  return token?.endsWith(sample.newStudent.id) && !enrolled ? null : { ...sample.enrollment };
+}
+
+// ponytail: one sample enrollment, so a new one replaces Ana's until the app reloads
+export function enroll({ examDate }: NewEnrollment): Enrollment {
+  enrolled = true;
+  // Spread the chapters over the first 80% of the days; the rest is for review and the final quiz.
+  const days = Math.ceil(daysUntil(examDate) * 0.8);
+  const count = sample.chapters.length;
+  sample.chat.length = 0;
+  Object.assign(sample.enrollment, {
+    examDate,
+    startedAt: new Date().toISOString(),
+    chapters: sample.chapters.map((c, i) => ({
+      ...c,
+      plannedFor: isoDay(inDays(Math.floor((i * days) / count))),
+    })),
+    readChapters: [],
+    masteredChapters: [],
+    reviewDue: 0,
+    streak: 0,
+    chat: { open: false, reason: 'NOTHING_READ' },
+  } satisfies Partial<Enrollment>);
+  return { ...sample.enrollment };
+}
 
 export function markRead(chapterId: string): Enrollment {
   const e = sample.enrollment;
@@ -212,7 +243,7 @@ export function sendChat(content: string): ChatReply {
 // Login and the parent's view.
 
 export function login(username: string, password: string): Session {
-  const user = [sample.student, sample.parent].find(
+  const user = [sample.student, sample.newStudent, sample.parent].find(
     (u) => u.username === username.trim().toLowerCase() && password === u.username,
   );
   if (!user) throw new Error('Krivo korisničko ime ili lozinka.');

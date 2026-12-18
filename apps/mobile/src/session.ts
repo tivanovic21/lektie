@@ -27,6 +27,7 @@ export function useSession() {
 /** Forget everything the previous user loaded, then show the login screen. */
 export async function logout(queryClient: QueryClient) {
   await saveSession(null);
-  queryClient.removeQueries();
+  // Keep the session query itself: the root layout is watching it, and it is what shows the login screen.
   queryClient.setQueryData(['session'], null);
+  queryClient.removeQueries({ predicate: (q) => q.queryKey[0] !== 'session' });
 }
