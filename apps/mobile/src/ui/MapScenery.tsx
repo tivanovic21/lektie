@@ -17,84 +17,150 @@ function curve(points: Point[]) {
     .join(' ');
 }
 
-const Tree = ({ x, y, s = 1, c }: { x: number; y: number; s?: number; c: Colors }) => (
-  <G>
-    <Rect x={x - 4 * s} y={y} width={8 * s} height={18 * s} rx={3 * s} fill={c.trunk} />
-    <Circle cx={x} cy={y - 6 * s} r={20 * s} fill={c.treeDark} />
-    <Circle cx={x - 4 * s} cy={y - 10 * s} r={15 * s} fill={c.tree} />
-  </G>
-);
+// Landmarks stand on (0, 0) and grow upwards. Like the buttons, every shape has a darker bottom edge.
 
-const Pine = ({ x, y, s = 1, c }: { x: number; y: number; s?: number; c: Colors }) => (
-  <G>
-    <Rect x={x - 3 * s} y={y + 8 * s} width={6 * s} height={12 * s} fill={c.trunk} />
-    <Polygon points={`${x},${y - 34 * s} ${x - 20 * s},${y + 10 * s} ${x + 20 * s},${y + 10 * s}`} fill={c.treeDark} />
-    <Polygon points={`${x},${y - 34 * s} ${x - 12 * s},${y - 4 * s} ${x + 14 * s},${y - 4 * s}`} fill={c.tree} />
-  </G>
-);
+const Shadow = ({ rx, c }: { rx: number; c: Colors }) => <Ellipse cy={1} rx={rx} ry={rx * 0.26} fill={c.grassDark} />;
 
-const House = ({ x, y, s = 1, c }: { x: number; y: number; s?: number; c: Colors }) => (
-  <G>
-    <Rect x={x - 22 * s} y={y - 18 * s} width={44 * s} height={34 * s} rx={4 * s} fill={c.wall} />
-    <Polygon points={`${x - 28 * s},${y - 16 * s} ${x},${y - 42 * s} ${x + 28 * s},${y - 16 * s}`} fill={c.roof} />
-    <Rect x={x - 7 * s} y={y - 2 * s} width={14 * s} height={18 * s} rx={3 * s} fill={c.trunk} />
-    <Rect x={x + 9 * s} y={y - 12 * s} width={9 * s} height={9 * s} rx={2 * s} fill={c.water} />
-  </G>
-);
-
-/** Height lines of a small rise, like on a hiking map. */
-const Contours = ({ x, y, size, turn, c }: { x: number; y: number; size: number; turn: number; c: Colors }) => (
-  <G stroke={c.contour} fill="none">
-    {[size, size * 0.7, size * 0.4].map((s) => (
-      <Path
-        key={s}
-        // the stroke is scaled too: dividing keeps every line 2 wide
-        strokeWidth={2 / s}
-        transform={`translate(${x} ${y}) rotate(${turn}) scale(${s})`}
-        d="M-92 6 C-96 -34 -44 -52 -4 -44 C44 -36 92 -40 96 -2 C100 34 48 46 8 42 C-36 38 -88 44 -92 6 Z"
-      />
+const Tree = ({ c }: { c: Colors }) => (
+  <>
+    <Shadow rx={24} c={c} />
+    <Rect x={-5} y={-22} width={10} height={23} rx={4} fill={c.trunk} />
+    {[c.leafDark, c.leaf].map((fill, i) => (
+      <G key={i} fill={fill} y={i ? -5 : 0}>
+        <Circle cx={-15} cy={-29} r={14} />
+        <Circle cx={15} cy={-29} r={14} />
+        <Circle cy={-42} r={19} />
+        <Rect x={-15} y={-34} width={30} height={19} />
+      </G>
     ))}
-  </G>
+    <Ellipse cx={-7} cy={-54} rx={7} ry={4.5} fill={c.leafLight} transform="rotate(-28 -7 -54)" />
+  </>
 );
 
-/** A few landmarks beside the trail; null leaves the chapter quiet. Indexed by chapter, so the map never changes. */
-const SCENES: (((x: number, y: number, c: Colors) => React.ReactNode) | null)[] = [
-  (x, y, c) => <House x={x} y={y} c={c} />,
-  (x, y, c) => (
-    <>
-      <Tree x={x - 14} y={y} s={0.9} c={c} />
-      <Tree x={x + 18} y={y + 14} s={0.65} c={c} />
-    </>
-  ),
-  null,
-  (x, y, c) => (
-    <>
-      <Pine x={x - 16} y={y} c={c} />
-      <Pine x={x + 12} y={y + 14} s={0.75} c={c} />
-    </>
-  ),
-  null,
-  (x, y, c) => (
-    <>
-      <Pine x={x - 22} y={y + 6} s={0.8} c={c} />
-      <Pine x={x + 2} y={y - 6} s={0.95} c={c} />
-      <Pine x={x + 24} y={y + 12} s={0.65} c={c} />
-    </>
-  ),
-  (x, y, c) => <Tree x={x} y={y} c={c} />,
-  null,
-  (x, y, c) => (
-    <>
-      <House x={x - 8} y={y} s={0.85} c={c} />
-      <Tree x={x + 30} y={y + 6} s={0.6} c={c} />
-    </>
-  ),
-  null,
+const Pine = ({ c }: { c: Colors }) => (
+  <>
+    <Shadow rx={20} c={c} />
+    <Rect x={-4.5} y={-16} width={9} height={17} rx={3} fill={c.trunk} />
+    {[
+      [-18, 20, 24],
+      [-34, 16, 21],
+      [-49, 11, 18],
+    ].map(([y, half, tall]) => (
+      <G key={y} strokeWidth={7} strokeLinejoin="round">
+        <Polygon points={`0,${y - tall + 4} ${-half},${y + 4} ${half},${y + 4}`} fill={c.pineDark} stroke={c.pineDark} />
+        <Polygon points={`0,${y - tall} ${-half},${y} ${half},${y}`} fill={c.pine} stroke={c.pine} />
+      </G>
+    ))}
+  </>
+);
+
+const House = ({ c }: { c: Colors }) => (
+  <>
+    <Shadow rx={36} c={c} />
+    <Rect x={12} y={-64} width={10} height={24} rx={2} fill={c.roofDark} />
+    <Rect x={-26} y={-34} width={52} height={35} rx={5} fill={c.wallDark} />
+    <Rect x={-26} y={-34} width={52} height={31} rx={5} fill={c.wall} />
+    <G strokeWidth={8} strokeLinejoin="round">
+      <Polygon points="0,-58 -30,-31 30,-31" fill={c.roofDark} stroke={c.roofDark} />
+      <Polygon points="0,-62 -30,-36 30,-36" fill={c.roof} stroke={c.roof} />
+    </G>
+    <Path d="M-16 1 V-13 A7 7 0 0 1 -2 -13 V1 Z" fill={c.trunk} />
+    <Rect x={5} y={-22} width={14} height={13} rx={3} fill={c.hay} stroke={c.trunk} strokeWidth={2.5} />
+  </>
+);
+
+const Windmill = ({ c }: { c: Colors }) => (
+  <>
+    <Shadow rx={30} c={c} />
+    <Path d="M-15 -56 H15 L22 -3 Q22 1 18 1 H-18 Q-22 1 -22 -3 Z" fill={c.wallDark} />
+    <Path d="M-15 -56 H15 L21 -7 Q21 -4 18 -4 H-18 Q-21 -4 -21 -7 Z" fill={c.wall} />
+    <Path d="M-19 -54 Q-17 -78 0 -78 Q17 -78 19 -54 Q0 -48 -19 -54 Z" fill={c.roof} />
+    <Path d="M-7 1 V-13 A7 7 0 0 1 7 -13 V1 Z" fill={c.trunk} />
+    <G transform="translate(0 -56) rotate(22)">
+      {[0, 90, 180, 270].map((turn) => (
+        <G key={turn} transform={`rotate(${turn})`}>
+          <Rect x={-1} y={-40} width={13} height={30} rx={3} fill={c.wall} stroke={c.trunk} strokeWidth={2} />
+          <Rect x={-2} y={-42} width={4} height={42} rx={2} fill={c.trunk} />
+        </G>
+      ))}
+      <Circle r={5.5} fill={c.trunk} />
+    </G>
+  </>
+);
+
+const Haystack = ({ c }: { c: Colors }) => (
+  <>
+    <Shadow rx={30} c={c} />
+    <Path d="M-25 -4 C-25 -30 -14 -46 0 -46 C14 -46 25 -30 25 -4 Q25 2 18 2 H-18 Q-25 2 -25 -4 Z" fill={c.hayDark} />
+    <Path d="M-25 -9 C-25 -32 -14 -46 0 -46 C14 -46 25 -32 25 -9 Q25 -4 18 -4 H-18 Q-25 -4 -25 -9 Z" fill={c.hay} />
+    <Path
+      d="M-11 -29 L-14 -19 M2 -36 L1 -25 M13 -25 L15 -15 M-3 -17 L-4 -10"
+      stroke={c.hayDark}
+      strokeWidth={3}
+      strokeLinecap="round"
+    />
+  </>
+);
+
+const Bush = ({ c }: { c: Colors }) => (
+  <>
+    <Shadow rx={22} c={c} />
+    <Path d="M-20 1 A11 11 0 0 1 -14 -18 A14 14 0 0 1 12 -19 A11 11 0 0 1 20 1 Z" fill={c.leafDark} />
+    <Path d="M-20 -4 A10 10 0 0 1 -14 -21 A14 14 0 0 1 12 -22 A10 10 0 0 1 20 -4 Z" fill={c.leaf} />
+    <Circle cx={-9} cy={-13} r={2.6} fill={c.roof} />
+    <Circle cx={3} cy={-20} r={2.6} fill={c.roof} />
+    <Circle cx={10} cy={-10} r={2.6} fill={c.roof} />
+  </>
+);
+
+const Rock = ({ c }: { c: Colors }) => (
+  <>
+    <Shadow rx={22} c={c} />
+    <Path d="M-20 -3 Q-19 -21 -5 -25 Q13 -28 19 -8 Q22 2 13 2 H-14 Q-21 2 -20 -3 Z" fill={c.rockDark} />
+    <Path d="M-20 -7 Q-19 -23 -5 -27 Q13 -30 19 -11 Q21 -4 13 -4 H-14 Q-20 -4 -20 -7 Z" fill={c.rock} />
+    <Path d="M-11 -15 Q-9 -20 -3 -21" stroke={c.wall} strokeWidth={3.5} strokeLinecap="round" fill="none" />
+  </>
+);
+
+const Mushroom = ({ c }: { c: Colors }) => (
+  <>
+    <Shadow rx={13} c={c} />
+    <Rect x={-6} y={-17} width={12} height={19} rx={5} fill={c.wall} />
+    <Path d="M-18 -14 A18 18 0 0 1 18 -14 Q0 -7 -18 -14 Z" fill={c.roof} />
+    <Circle cx={-7} cy={-20} r={3.2} fill={c.wall} />
+    <Circle cx={5} cy={-25} r={3.2} fill={c.wall} />
+    <Circle cx={10} cy={-17} r={2.4} fill={c.wall} />
+  </>
+);
+
+type Item = [draw: (p: { c: Colors }) => React.ReactNode, dx: number, dy: number, scale: number];
+
+/** What stands beside each chapter, back to front. Indexed by chapter, so the map never changes. */
+const SCENES: Item[][] = [
+  [[House, 6, 12, 1.15], [Bush, -20, 24, 0.65]],
+  [[Tree, 18, 0, 1], [Tree, -20, 24, 1.2]],
+  [[Haystack, 16, 4, 0.85], [Haystack, -18, 24, 1.1]],
+  [[Pine, 24, 0, 1], [Pine, -22, 8, 1.1], [Pine, 4, 30, 1.3]],
+  [[Rock, 16, 14, 1.2], [Bush, -14, 26, 0.8]],
+  [[Windmill, 0, 26, 1.15]],
+  [[Pine, 22, 4, 1.2], [Tree, -14, 26, 1.1]],
+  [[Mushroom, 14, 10, 0.9], [Mushroom, -12, 24, 1.3]],
+  [[House, 26, -10, 0.8], [House, -2, 14, 0.95]],
+  [[Tree, 10, 8, 1.2], [Bush, -20, 24, 0.9]],
 ];
 
+const Cloud = ({ x, y, s, c }: { x: number; y: number; s: number; c: Colors }) => (
+  <G transform={`translate(${x} ${y}) scale(${s})`} fill={c.cloud}>
+    <Circle cx={-18} cy={-9} r={11} />
+    <Circle cx={2} cy={-15} r={17} />
+    <Circle cx={21} cy={-8} r={10} />
+    <Rect x={-29} y={-14} width={60} height={16} rx={8} />
+  </G>
+);
+
 /**
- * The map behind the chapter nodes, drawn like a quiet hiking map: far hills, height lines, one river and a
- * few landmarks. The way already walked is a solid road, the rest is a dotted trail.
+ * The map behind the chapter nodes: a cartoon countryside of rolling hills, one river and plump landmarks.
+ * The way already walked is a solid road, the rest is a line of stepping stones.
  */
 export function MapScenery({
   width: w,
@@ -116,75 +182,119 @@ export function MapScenery({
 }) {
   const c = useTheme().map;
   const behind = curve(road.slice(0, walked + 1));
+  const ahead = curve(road.slice(walked));
   const nodes = road.slice(1, -1);
   const a = road[riverAfter];
   const b = road[riverAfter + 1];
   const river = { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 };
   const riverPath = `M-20 ${river.y - 8} C${w * 0.3} ${river.y - 40} ${w * 0.6} ${river.y + 30} ${w + 20} ${river.y - 2}`;
   // the bridge follows the trail's direction where it crosses
-  const lean = (28 * 2 * (b.x - a.x)) / (b.y - a.y);
-  const bridge = `M${river.x - lean} ${river.y - 28} L${river.x + lean} ${river.y + 28}`;
+  const lean = (Math.atan2(2 * (a.x - b.x), b.y - a.y) * 180) / Math.PI;
   const end = road[road.length - 1];
   const h = skyHeight;
+  // rolling hills down the whole map, in two greens
+  const hills = Array.from({ length: Math.ceil((height - h) / 170) }, (_, i) => h + 110 + i * 170);
 
   return (
     <Svg width={w} height={height} style={{ position: 'absolute' }} accessible={false}>
       <Rect width={w} height={height} fill={c.grass} />
       <Rect width={w} height={h} fill={c.sky} />
+      <Cloud x={w * 0.2} y={h - 92} s={0.9} c={c} />
+      <Cloud x={w * 0.84} y={h - 84} s={0.7} c={c} />
       <Path
-        d={`M0 ${h - 62} C${w * 0.14} ${h - 100} ${w * 0.3} ${h - 104} ${w * 0.46} ${h - 70} S${w * 0.78} ${h - 112} ${w} ${h - 78} V${h} H0 Z`}
+        d={`M0 ${h - 58} C${w * 0.14} ${h - 88} ${w * 0.3} ${h - 98} ${w * 0.46} ${h - 66} S${w * 0.78} ${h - 108} ${w} ${h - 70} V${h} H0 Z`}
         fill={c.hillFar}
       />
       <Path
-        d={`M0 ${h - 30} Q${w * 0.25} ${h - 70} ${w * 0.5} ${h - 32} T${w} ${h - 40} V${h} H0 Z`}
+        d={`M0 ${h - 30} Q${w * 0.25} ${h - 74} ${w * 0.5} ${h - 32} T${w} ${h - 44} V${h} H0 Z`}
         fill={c.hill}
       />
       <Path
-        d={`M0 ${h + 6} Q${w * 0.3} ${h - 16} ${w * 0.6} ${h - 2} T${w} ${h - 8} V${h + 20} H0 Z`}
+        d={`M0 ${h + 2} Q${w * 0.3} ${h - 24} ${w * 0.6} ${h - 6} T${w} ${h - 14} V${h + 20} H0 Z`}
         fill={c.grass}
       />
-
-      {/* on the free side of the trail, under the landmark */}
-      {nodes.map((p, i) =>
-        i === riverAfter - 1 ? null : (
-          <Contours
-            key={i}
-            x={p.x > w / 2 ? w * 0.12 : w * 0.88}
-            y={p.y + [14, 30, -6][i % 3]}
-            size={[1, 0.7, 1.3, 0.85][i % 4]}
-            turn={[-12, 160, 24, 205, -30][i % 5]}
-            c={c}
+      {hills.map((y, i) => {
+        const [left, right] = i % 2 ? [-34, 30] : [30, -34];
+        return (
+          <Path
+            key={y}
+            d={`M0 ${y + left} C${w * 0.3} ${y + left * 1.6} ${w * 0.6} ${y + right * 1.6} ${w} ${y + right} V${height} H0 Z`}
+            fill={i % 2 ? c.grass : c.grassAlt}
           />
-        ),
-      )}
+        );
+      })}
 
-      <Path d={riverPath} stroke={c.waterEdge} strokeWidth={36} fill="none" />
-      <Path d={riverPath} stroke={c.water} strokeWidth={30} fill="none" />
-      <Path d={bridge} stroke={c.trunk} strokeWidth={34} />
-      <Path d={bridge} stroke={c.road} strokeWidth={26} />
+      {/* grass tufts, on the trail's side of the map */}
+      {nodes.map((p, i) => (
+        <Path
+          key={i}
+          transform={`translate(${p.x > w / 2 ? w * 0.92 : w * [0.1, 0.16][i % 2]} ${p.y + [46, -30, 12][i % 3]})`}
+          d="M-9 -7 Q-6 -5 -4 1 M0 -12 V1 M9 -7 Q6 -5 4 1"
+          stroke={c.grassDark}
+          strokeWidth={4}
+          strokeLinecap="round"
+          fill="none"
+        />
+      ))}
 
-      <Path
-        d={curve(road.slice(walked))}
-        stroke={c.trail}
-        strokeWidth={7}
-        strokeDasharray="0.1 17"
-        strokeLinecap="round"
-        fill="none"
-      />
-      <Path d={behind} stroke={c.roadEdge} strokeWidth={32} fill="none" strokeLinecap="round" />
-      <Path d={behind} stroke={c.road} strokeWidth={26} fill="none" strokeLinecap="round" />
+      <Path d={riverPath} stroke={c.waterEdge} strokeWidth={48} fill="none" />
+      <Path d={riverPath} stroke={c.water} strokeWidth={38} fill="none" />
+      {/* ripples: [along the river 0..1, across] */}
+      {[[0.1, 6], [0.24, -7], [0.36, 7], [0.76, -6], [0.88, 7]].map(([t, dy]) => (
+        <Path
+          key={t}
+          transform={`translate(${w * t} ${river.y + dy - 12 * Math.sin(2 * Math.PI * t)})`}
+          d="M-13 0 Q-6.5 -6 0 0 T13 0"
+          stroke={c.foam}
+          strokeWidth={3.5}
+          strokeLinecap="round"
+          fill="none"
+        />
+      ))}
+
+      {/* stepping stones ahead, solid road behind */}
+      {[c.roadEdge, c.road].map((color, i) => (
+        <Path
+          key={color}
+          y={i ? 0 : 4}
+          d={ahead}
+          stroke={color}
+          strokeWidth={14}
+          strokeDasharray="0.1 23"
+          strokeLinecap="round"
+          fill="none"
+        />
+      ))}
+      <Path d={behind} stroke={c.roadEdge} strokeWidth={38} fill="none" strokeLinecap="round" />
+      <Path d={behind} stroke={c.road} strokeWidth={29} fill="none" strokeLinecap="round" />
+
+      <G transform={`translate(${river.x} ${river.y}) rotate(${lean})`}>
+        {[-30, -18, -6, 6, 18].map((y) => (
+          <G key={y}>
+            <Rect x={-20} y={y} width={40} height={12} rx={3} fill={c.trunkDark} />
+            <Rect x={-20} y={y} width={40} height={9} rx={3} fill={c.trunk} />
+          </G>
+        ))}
+        <Rect x={-25} y={-36} width={8} height={72} rx={4} fill={c.trunkDark} />
+        <Rect x={17} y={-36} width={8} height={72} rx={4} fill={c.trunkDark} />
+      </G>
 
       {nodes.map((p, i) => {
-        const x = p.x > w / 2 ? w * 0.2 : w * 0.8;
-        return <G key={i}>{SCENES[i % SCENES.length]?.(x, p.y + 6, c)}</G>;
+        const x = p.x > w / 2 ? w * 0.19 : w * 0.82;
+        return SCENES[i % SCENES.length].map(([Draw, dx, dy, scale], j) => (
+          <G key={`${i}-${j}`} transform={`translate(${x + dx} ${p.y + dy}) scale(${scale})`}>
+            <Draw c={c} />
+          </G>
+        ));
       })}
 
       {/* finish flag left of the final node (the trail arrives from the right) */}
-      <Rect x={end.x - 92} y={end.y - 64} width={5} height={70} rx={2} fill={c.trunk} />
-      <Polygon
-        points={`${end.x - 87},${end.y - 64} ${end.x - 50},${end.y - 52} ${end.x - 87},${end.y - 40}`}
-        fill={c.roof}
-      />
+      <G transform={`translate(${end.x - 112} ${end.y + 14})`}>
+        <Shadow rx={15} c={c} />
+        <Rect x={-4} y={-88} width={8} height={90} rx={4} fill={c.trunk} />
+        <Path d="M4 -82 Q18 -92 30 -82 T54 -82 V-50 Q42 -42 30 -50 T4 -50 Z" fill={c.roofDark} />
+        <Path d="M4 -84 Q18 -94 30 -84 T54 -84 V-56 Q42 -48 30 -56 T4 -56 Z" fill={c.roof} />
+      </G>
     </Svg>
   );
 }

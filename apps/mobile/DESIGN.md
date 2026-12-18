@@ -1,6 +1,6 @@
 ---
 name: Lektie
-description: Hlapić's journey as a quiet hiking map with bright, chunky controls.
+description: Hlapić's journey as a vivid cartoon countryside map with bright, chunky controls.
 colors:
   primary: "#38A81A"
   primary-edge: "#2B8512"
@@ -26,12 +26,11 @@ colors:
   locked-edge: "#C5CDD6"
   night-background: "#131F24"
   night-surface: "#1C2A31"
-  map-sky: "#DDEDF3"
-  map-grass: "#CBDFB4"
-  map-road: "#F6ECD2"
-  map-trail: "#846F47"
-  map-water: "#B3D6E5"
-  map-roof: "#C47F63"
+  map-sky: "#A8E0FB"
+  map-grass: "#A4DC6C"
+  map-road: "#FFE7AE"
+  map-water: "#4DBDF5"
+  map-roof: "#F4694C"
 typography:
   headline:
     fontFamily: "Nunito_900Black"
@@ -129,14 +128,14 @@ components:
 
 **Creative North Star: "Hlapić's Road"**
 
-The book is a journey. The reader follows Hlapić's road across a quiet hiking map, one chapter node at a time. The map recedes (muted greens, height lines, far hills, a river with a bridge, a few landmarks); the nodes, buttons and Hlapić are the bright, chunky, Duolingo-like part. It must work for children and adults, so nothing on the map looks like a toy. Everything is drawn as SVG in `src/ui/MapScenery.tsx`.
+The book is a journey. The reader follows Hlapić's road across a cartoon countryside, one chapter node at a time: rolling hills in two greens, a river with a plank bridge, and one plump landmark per chapter (houses, haystacks, a windmill, trees, mushrooms). Landmarks are built like the buttons: simple rounded shapes, flat vivid colour, a darker bottom edge and a soft ground shadow. Nodes and Hlapić stay on top because they are larger and the only blue, gold and white things on the trail. Everything is drawn as SVG in `src/ui/MapScenery.tsx`.
 
-The road carries meaning: solid where the reader has been, a dotted trail ahead.
+The road carries meaning: solid where the reader has been, stepping stones ahead.
 
-One custom look; only safe areas, haptics and system gestures differ by platform. Dark mode is the same map at night. All copy is Croatian, short and encouraging, never punishing. Rejected: a plain white list of chapters, the cream-paper "bookish" look, and the first map (neon grass, sun, clouds, flowers, dashed highway), which the user found too childlike.
+One custom look; only safe areas, haptics and system gestures differ by platform. Dark mode is the same map at night. All copy is Croatian, short and encouraging, never punishing. Rejected: a plain white list of chapters, the cream-paper "bookish" look, the first map (neon grass, sun, flowers, dashed highway: too childlike) and the second (muted hiking map with height lines: didn't fit the vibrant controls).
 
 **Key Characteristics:**
-- Quiet hiking map as the home screen, one round node per chapter plus a trophy for the final quiz.
+- Cartoon countryside map as the home screen, one round node per chapter plus a trophy for the final quiz.
 - Chunky 3D chrome: flat colour faces with a darker solid bottom edge that presses in.
 - Nunito everywhere, black weight for anything a child should read at a glance.
 - White chrome (top bar, tab bar, tooltip) floats over the coloured map.
@@ -158,7 +157,7 @@ Saturated primaries with a darker "edge" and a pale "tint" for each accent; colo
 
 ### Neutral
 - **Paper White** (#FFFFFF) background and chrome; **Cloud** (#F4F6F8) surface; **Fence** (#E3E8EE) borders and locked nodes (edge #C5CDD6); **Ink** (#38414A) text; **Pencil** (#66717D) muted text.
-- **Map** colours (sky #DDEDF3, grass #CBDFB4, road #F6ECD2, trail #846F47, water #B3D6E5, roof #C47F63, and the rest in `theme.ts` `map`) are only for the illustration.
+- **Map** colours (sky #A8E0FB, grass #A4DC6C, road #FFE7AE, water #4DBDF5, roof #F4694C, and the rest in `theme.ts` `map`) are only for the illustration.
 
 ### Named Rules
 **The Meaning Rule.** Green = do it / right, red = wrong, gold = done, blue = you are here / info. Never use an accent for decoration outside the map.
@@ -240,7 +239,7 @@ Deep Blue card at the top of the sky with the book title (Title, white) and "aut
 - **Do** pair colour with an icon or word for right/wrong and state.
 
 ### Don't:
-- **Don't** add toy scenery (sun, clouds, flowers) or saturated colour to the map; some chapters stay empty on purpose.
+- **Don't** go toy-like on the map (smiling sun, faces on things, neon grass, striped highway), and don't go dusty or flat either: the user rejected both.
 - **Don't** use emoji as icons.
 - **Don't** put white body text on Path Blue, Green or Red, or white anything on Gold.
 - **Don't** use red to alarm early: the exam countdown turns red only at 3 days or fewer.

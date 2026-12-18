@@ -4,10 +4,10 @@ import Svg, { Circle, Path, Rect } from 'react-native-svg';
 
 export const MapIcon = ({ size = 32 }: { size?: number }) => (
   <Svg width={size} height={size} viewBox="0 0 32 32">
-    <Rect x={3} y={5} width={26} height={23} rx={6} fill="#BCD5AE" />
-    <Rect x={3} y={5} width={26} height={23} rx={6} fill="none" stroke="#7FA36B" strokeWidth={2} />
+    <Rect x={3} y={5} width={26} height={23} rx={6} fill="#A4DC6C" />
+    <Rect x={3} y={5} width={26} height={23} rx={6} fill="none" stroke="#56A83A" strokeWidth={2} />
     <Path d="M7 24 C11 15 18 23 22 12" stroke="#FFF6DF" strokeWidth={4.5} fill="none" strokeLinecap="round" />
-    <Circle cx={23} cy={11} r={4.5} fill="#D9645A" />
+    <Circle cx={23} cy={11} r={4.5} fill="#F4694C" />
     <Circle cx={23} cy={11} r={1.7} fill="#FFFFFF" />
   </Svg>
 );

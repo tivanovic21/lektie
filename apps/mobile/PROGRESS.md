@@ -8,7 +8,7 @@ Branch `feature/mobile-app`, local only (not pushed, no PR yet).
 
 - Login (session in secure storage), start screen (book + exam date), map home, all six question types, chapter/review/final quiz, AI chat, profile, floating tab bar, dark mode.
 - Parents have the "Djeca" tab plus all normal tabs for their own reading.
-- Calm hiking map: solid road behind the reader, dotted trail ahead.
+- Cartoon countryside map: solid road behind the reader, stepping stones ahead.
 - Parents: connect a child with a one-time code (the child types it and confirms the name), stats, AI switch, exam date, remove the connection. Optional PIN view on the child's phone.
 - Every API call is in `src/api.ts` with the real line commented out. `src/sampleApi.ts` stands in for the server; state resets when the app reloads.
 
@@ -21,7 +21,7 @@ Branch `feature/mobile-app`, local only (not pushed, no PR yet).
 
 ## Next
 
-1. Themes for three groups: young children, older children, teens and adults. The current calm map is the middle one.
+1. Themes for three groups: young children, older children, teens and adults. The current cartoon map is the middle one. (The muted hiking map in commit 1172f35 could be a start for adults.)
 2. Customizable Hlapić.
 3. Small gap: a parent can't change their own reading goal date yet.
 
