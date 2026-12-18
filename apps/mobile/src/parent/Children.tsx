@@ -1,5 +1,4 @@
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
-import DateTimePicker from '@react-native-community/datetimepicker';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import {
@@ -9,7 +8,6 @@ import {
   StyleSheet,
   Switch,
   Text,
-  useColorScheme,
   View,
 } from 'react-native';
 
@@ -18,6 +16,7 @@ import { dana, day, daysUntil, inDays, isoDay, poglavlja } from '@/dates';
 import type { ChildProgress, ChildStats, Enrollment, Id } from '@/types/lektie';
 import { font, MIN_TAP, radius, useTheme } from '@/theme';
 import { Button } from '@/ui/Button';
+import { DateRow } from '@/ui/DateRow';
 
 /**
  * What a parent sees: progress, stats and the AI switch, one child at a time.
@@ -112,7 +111,13 @@ function Child({
           </Text>
         </View>
         {e && <Overview enrollment={e} />}
-        {e && <ExamDate studentId={student.id} examDate={e.examDate} parentToken={parentToken} />}
+        {e && (
+          <DateRow
+            label="Datum ispita"
+            date={e.examDate}
+            save={(date) => api.setExamDate(student.id, date, parentToken)}
+          />
+        )}
       </View>
       {e && (
         <>
@@ -343,52 +348,6 @@ function AiSwitch({ child: { student }, parentToken }: { child: ChildProgress; p
       {toggle.isError && (
         <Text accessibilityLiveRegion="polite" style={[styles.small, { color: th.danger }]}>
           Promjena nije spremljena. Pokušajte ponovno.
-        </Text>
-      )}
-    </View>
-  );
-}
-
-/** The phone's own date pill. A new date plans the unread chapters again. */
-function ExamDate({
-  studentId,
-  examDate,
-  parentToken,
-}: {
-  studentId: Id;
-  examDate: string;
-  parentToken?: string;
-}) {
-  const th = useTheme();
-  const dark = useColorScheme() === 'dark';
-  const queryClient = useQueryClient();
-  const change = useMutation({
-    mutationFn: (date: string) => api.setExamDate(studentId, date, parentToken),
-    onSuccess: () =>
-      Promise.all([
-        queryClient.invalidateQueries({ queryKey: ['children'] }),
-        queryClient.invalidateQueries({ queryKey: ['enrollment'] }),
-      ]),
-  });
-  return (
-    <View style={{ gap: 4 }}>
-      <View style={styles.aiRow}>
-        <Text style={[styles.rowTitle, { color: th.text }]}>Datum ispita</Text>
-        <DateTimePicker
-          value={new Date(`${change.isPending ? change.variables : examDate}T00:00:00`)}
-          mode="date"
-          display="compact"
-          minimumDate={inDays(1)}
-          locale="hr-HR"
-          accentColor={th.blue}
-          themeVariant={dark ? 'dark' : 'light'}
-          disabled={change.isPending}
-          onValueChange={(_, date) => isoDay(date) !== examDate && change.mutate(isoDay(date))}
-        />
-      </View>
-      {change.isError && (
-        <Text accessibilityLiveRegion="polite" style={[styles.small, { color: th.danger }]}>
-          Datum nije spremljen. Pokušajte ponovno.
         </Text>
       )}
     </View>

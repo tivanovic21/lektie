@@ -5,6 +5,7 @@ import { useRef, useState } from 'react';
 import {
   ActivityIndicator,
   FlatList,
+  Keyboard,
   KeyboardAvoidingView,
   Platform,
   Pressable,
@@ -22,7 +23,10 @@ import { font, radius, TAB_BAR_SPACE, useTheme } from '@/theme';
 import { Button } from '@/ui/Button';
 import { Companion } from '@/ui/Companion';
 import { NoBook } from '@/ui/NoBook';
+import { canListen } from '@/voice/speech';
+import { VoicePanel } from '@/voice/VoicePanel';
 
+const MAX_LENGTH = 500;
 const SUGGESTIONS = [
   'Što se dogodilo u ovom poglavlju?',
   'Nešto mi nije jasno.',
@@ -37,6 +41,8 @@ export default function ChatScreen() {
   const queryClient = useQueryClient();
   const { data: session } = useSession();
   const [draft, setDraft] = useState('');
+  const [talking, setTalking] = useState(false);
+  const [spoken, setSpoken] = useState(false); // the draft came from speech and is worth a second look
   const input = useRef<React.ComponentRef<typeof TextInput>>(null);
 
   const { data: e } = useQuery({ queryKey: ['enrollment'], queryFn: api.getEnrollment });
@@ -60,6 +66,7 @@ export default function ChatScreen() {
     // Clear the native field too: otherwise iOS autocorrect puts the sent text back.
     input.current?.clear();
     setDraft('');
+    setSpoken(false);
     send.mutate(content);
   };
 
@@ -72,6 +79,12 @@ export default function ChatScreen() {
     );
 
   const chat = e.chat;
+  // Names for the speech model: only from what the reader has already seen, so it can't spoil anything.
+  const hint = [
+    messages.at(-1)?.content.slice(-200),
+    e.book.title,
+    ...e.chapters.filter((c) => e.readChapters.includes(c.number)).map((c) => c.title),
+  ].join('. ');
   // Newest first, because the list is inverted (keeps the latest message at the bottom).
   const shown: (ChatMessage | { id: string; role: 'student' | 'typing'; content: string })[] = [
     ...(send.isPending
@@ -149,35 +162,64 @@ export default function ChatScreen() {
               Poruka nije poslana. Pokušaj ponovno.
             </Text>
           )}
-          <View style={[styles.inputRow, { paddingBottom: TAB_BAR_SPACE + 6 }]}>
-            <TextInput
-              ref={input}
-              value={draft}
-              onChangeText={setDraft}
-              placeholder="Napiši poruku…"
-              placeholderTextColor={th.textMuted}
-              multiline
-              maxLength={500}
-              autoComplete="off"
-
-              accessibilityLabel="Poruka suputniku"
-              style={[
-                styles.input,
-                { color: th.text, borderColor: th.border, backgroundColor: th.surface },
-              ]}
-            />
-            <Pressable
-              accessibilityRole="button"
-              accessibilityLabel="Pošalji"
-              disabled={!draft.trim() || send.isPending}
-              onPress={() => submit(draft)}
-              style={[
-                styles.send,
-                { backgroundColor: draft.trim() && !send.isPending ? th.blue : th.locked },
-              ]}>
-              <MaterialCommunityIcons name="arrow-up" size={26} color={th.onAccent} />
-            </Pressable>
-          </View>
+          {spoken && !!draft && !talking && (
+            <Text style={[styles.small, styles.error, { color: th.textMuted }]}>Provjeri tekst pa pošalji.</Text>
+          )}
+          {talking ? (
+            <View style={{ paddingTop: 10, paddingBottom: TAB_BAR_SPACE + 6 }}>
+              <VoicePanel
+                hint={hint}
+                onText={(text) => {
+                  setDraft(text.slice(0, MAX_LENGTH));
+                  setSpoken(true);
+                  setTalking(false);
+                }}
+                onClose={() => setTalking(false)}
+              />
+            </View>
+          ) : (
+            <View style={[styles.inputRow, { paddingBottom: TAB_BAR_SPACE + 6 }]}>
+              <TextInput
+                ref={input}
+                value={draft}
+                onChangeText={setDraft}
+                placeholder="Napiši poruku…"
+                placeholderTextColor={th.textMuted}
+                multiline
+                maxLength={MAX_LENGTH}
+                autoComplete="off"
+                accessibilityLabel="Poruka suputniku"
+                style={[
+                  styles.input,
+                  { color: th.text, borderColor: th.border, backgroundColor: th.surface },
+                ]}
+              />
+              {canListen && !draft && !send.isPending ? (
+                <Pressable
+                  accessibilityRole="button"
+                  accessibilityLabel="Govori umjesto tipkanja"
+                  onPress={() => {
+                    Keyboard.dismiss();
+                    setTalking(true);
+                  }}
+                  style={[styles.send, { backgroundColor: th.blue }]}>
+                  <MaterialCommunityIcons name="microphone" size={26} color={th.onAccent} />
+                </Pressable>
+              ) : (
+                <Pressable
+                  accessibilityRole="button"
+                  accessibilityLabel="Pošalji"
+                  disabled={!draft.trim() || send.isPending}
+                  onPress={() => submit(draft)}
+                  style={[
+                    styles.send,
+                    { backgroundColor: draft.trim() && !send.isPending ? th.blue : th.locked },
+                  ]}>
+                  <MaterialCommunityIcons name="arrow-up" size={26} color={th.onAccent} />
+                </Pressable>
+              )}
+            </View>
+          )}
         </KeyboardAvoidingView>
       )}
     </View>

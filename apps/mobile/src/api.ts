@@ -131,6 +131,12 @@ export async function setExamDate(studentId: Id, examDate: string, parentToken?:
   return sampleApi.setExamDate(studentId, examDate);
 }
 
+/** A parent's own reading goal. Students can't do this: their exam date is the parent's to change. */
+export async function setGoalDate(enrollmentId: Id, examDate: string): Promise<Enrollment> {
+  // return http('PUT', `/enrollments/${enrollmentId}/exam-date`, { examDate });
+  return sampleApi.setGoalDate(enrollmentId, examDate);
+}
+
 // Connecting a child: the parent creates a one-time code, the child types it and confirms.
 
 export async function createLinkCode(): Promise<LinkCode> {

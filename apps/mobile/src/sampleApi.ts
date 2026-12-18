@@ -351,8 +351,15 @@ export function children(): ChildProgress[] {
     }));
 }
 
-export function setExamDate(studentId: Id, examDate: string): Enrollment {
-  const r = byUser(studentId);
+export const setExamDate = (studentId: Id, examDate: string) => replan(byUser(studentId), examDate);
+
+export function setGoalDate(enrollmentId: Id, examDate: string): Enrollment {
+  const r = byEnrollment(enrollmentId);
+  if (r.user.role !== 'PARENT') throw new Error('Only for a parent\'s own reading');
+  return replan(r, examDate);
+}
+
+function replan(r: Reader, examDate: string): Enrollment {
   const e = r.enrollment!;
   const unread = plan(e.chapters.filter((c) => !e.readChapters.includes(c.number)), examDate);
   e.examDate = examDate;
