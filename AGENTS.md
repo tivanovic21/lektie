@@ -4,7 +4,7 @@ Read `README.md` first. This is a student course project: keep code and docs sim
 
 ## Product
 
-- Users: students in Croatian primary and secondary schools, parents (see progress, turn the AI on), teachers and editors (write and check content in Lektie Studio). For now: one school with one teacher.
+- Users: students in Croatian primary and secondary schools, parents (see progress, turn the AI on, can also read books themselves), teachers and editors (write and check content in Lektie Studio). For now: one school with one teacher.
 - Flow: pick book + exam date -> app plans the chapters -> student reads (paper or e-book) -> short chapter quiz (6-10 items, 2-4 min) -> AI chat about the book -> final quiz (chapter questions + final-only questions). Missed questions come back in review.
 - Progress is stored in the database. The student, their parents, their school's teacher and admins can see it.
 - Scope: ONE book, *Čudnovate zgode šegrta Hlapića*. Final demo: students solve a quiz or two and chat with the AI.
@@ -33,6 +33,7 @@ Model: `claude-haiku-5-5` via the Anthropic Java SDK, model name in config, `ANT
 - Schema changes only through new Flyway migrations in `db/migrations`; APIs run with `ddl-auto: validate`.
 - Question content is `questions.body` (JSONB). Its shapes and the API JSON shapes are in `apps/mobile/src/types/lektie.ts` (not final, change them together). Every Mobile API call is in `apps/mobile/src/api.ts`: the real `http(...)` line is commented out and sample data from `src/sample.ts` is returned until the endpoint exists.
 - Mobile design: Impeccable skill (`/impeccable`), product notes in `apps/mobile/PRODUCT.md`.
+- Mobile progress, decisions and next steps: `apps/mobile/PROGRESS.md`. Read it before mobile work and update it when something is finished.
 - Expo changes every SDK release: check the docs for the `expo` version in `apps/mobile/package.json` before using an Expo API. Add packages with `pnpm --filter @lektie/mobile exec expo install <pkg>`. Use Expo Router (screens in `apps/mobile/src/app/`). Never edit `ios/` or `android/`. Packages with native code need a development build, not Expo Go.
 
 Checks before a PR:
