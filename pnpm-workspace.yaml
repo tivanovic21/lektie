@@ -1,2 +1,5 @@
 packages:
-  - "apps/*"
+  - apps/*
+
+patchedDependencies:
+  expo-modules-jsi@58.0.23: patches/expo-modules-jsi@58.0.23.patch

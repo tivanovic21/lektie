@@ -1,13 +1,32 @@
-// Placeholder data in the Mobile API's shapes, so screens can be built before the API exists.
+// Sample data in the Mobile API's shapes. src/api.ts returns it until the real calls are uncommented.
 // Content comes from the project presentation and is NOT checked against the book; editors replace it.
-import type { Book, Chapter, ChatMessage, Enrollment, Question, User } from '../types/lektie';
+import type { Book, Chapter, ChatMessage, Enrollment, Question, User } from './types/lektie';
+
+// Demo accounts, the same as the Web API's DataInitializer: Student/student and Parent/parent.
+// Novi/novi exists only here: a student with no book and no connected parent yet.
 
 export const student: User = {
   id: 'user-ana',
-  role: 'student',
-  username: 'ana',
+  role: 'STUDENT',
+  username: 'student',
   displayName: 'Ana',
   aiEnabled: true,
+};
+
+export const newStudent: User = {
+  id: 'user-luka',
+  role: 'STUDENT',
+  username: 'novi',
+  displayName: 'Luka',
+  aiEnabled: false, // no parent connected yet
+};
+
+export const parent: User = {
+  id: 'user-parent',
+  role: 'PARENT',
+  username: 'parent',
+  displayName: 'Mama',
+  aiEnabled: true, // an adult's own chat needs no permission
 };
 
 export const book: Book = {
@@ -18,17 +37,29 @@ export const book: Book = {
 };
 
 export const chapters: Chapter[] = [
-  { id: 'ch-1', bookId: book.id, number: 1, title: 'Kod majstora Mrkonje', readingMinutes: 12 },
-  { id: 'ch-2', bookId: book.id, number: 2, title: 'Prvi dan putovanja', readingMinutes: 15 },
+  { id: 'ch-1', bookId: book.id, number: 1, title: 'Kod majstora Mrkonje', readingMinutes: 12, plannedFor: '2026-12-15' },
+  { id: 'ch-2', bookId: book.id, number: 2, title: 'Prvi dan putovanja', readingMinutes: 15, plannedFor: '2026-12-15' },
+  { id: 'ch-3', bookId: book.id, number: 3, title: 'Drugi dan putovanja', readingMinutes: 14, plannedFor: '2026-12-17' },
+  { id: 'ch-4', bookId: book.id, number: 4, title: 'Treći dan putovanja', readingMinutes: 16, plannedFor: '2026-12-17' },
+  { id: 'ch-5', bookId: book.id, number: 5, title: 'Četvrti dan putovanja', readingMinutes: 15, plannedFor: '2026-12-19' },
+  { id: 'ch-6', bookId: book.id, number: 6, title: 'Peti dan putovanja', readingMinutes: 14, plannedFor: '2026-12-19' },
+  { id: 'ch-7', bookId: book.id, number: 7, title: 'Šesti dan putovanja', readingMinutes: 16, plannedFor: '2026-12-21' },
+  { id: 'ch-8', bookId: book.id, number: 8, title: 'Sedma noć putovanja', readingMinutes: 13, plannedFor: '2026-12-21' },
+  { id: 'ch-9', bookId: book.id, number: 9, title: 'Zaglavak', readingMinutes: 8, plannedFor: '2026-12-23' },
+  { id: 'ch-10', bookId: book.id, number: 10, title: 'Svršetak', readingMinutes: 6, plannedFor: '2026-12-23' },
 ];
 
 export const enrollment: Enrollment = {
   id: 'enr-ana-hlapic',
   book,
-  examDate: '2026-12-11',
-  startedAt: '2026-11-18T08:00:00Z',
-  readChapters: [1],
-  masteredChapters: [],
+  examDate: '2026-12-30',
+  startedAt: '2026-12-14T08:00:00Z',
+  chapters,
+  readChapters: [1, 2],
+  masteredChapters: [1],
+  reviewDue: 2,
+  streak: 3,
+  chat: { open: true, contextChapter: 2, remainingToday: 20 },
 };
 
 export const questions: Question[] = [
