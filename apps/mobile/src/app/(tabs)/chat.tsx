@@ -16,10 +16,12 @@ import {
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import * as api from '@/api';
+import { useSession } from '@/session';
 import type { ChatMessage, ChatReply, ChatStatus, Enrollment } from '@/types/lektie';
 import { font, radius, TAB_BAR_SPACE, useTheme } from '@/theme';
 import { Button } from '@/ui/Button';
 import { Hlapic } from '@/ui/MapScenery';
+import { NoBook } from '@/ui/NoBook';
 
 const SUGGESTIONS = [
   'Što se dogodilo u ovom poglavlju?',
@@ -33,6 +35,7 @@ export default function ChatScreen() {
   const router = useRouter();
   const { top } = useSafeAreaInsets();
   const queryClient = useQueryClient();
+  const { data: session } = useSession();
   const [draft, setDraft] = useState('');
   const input = useRef<React.ComponentRef<typeof TextInput>>(null);
 
@@ -60,6 +63,7 @@ export default function ChatScreen() {
     send.mutate(content);
   };
 
+  if (e === null) return <NoBook />;
   if (!e || !messages)
     return (
       <View style={[styles.center, { backgroundColor: th.background }]}>
@@ -96,7 +100,7 @@ export default function ChatScreen() {
       {!chat.open ? (
         <Closed
           status={chat}
-          onMap={() => router.navigate('/')}
+          onMap={() => router.navigate(session?.user.role === 'PARENT' ? '/reading' : '/')}
           onParent={() => router.push('/parents')}
         />
       ) : (

@@ -1,21 +1,33 @@
 import { TabList, TabSlot, TabTrigger, Tabs, type TabTriggerSlotProps } from 'expo-router/ui';
 import type { ComponentType } from 'react';
 import { Pressable, StyleSheet, Text } from 'react-native';
+import { useQuery } from '@tanstack/react-query';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import * as api from '@/api';
+import { useSession } from '@/session';
 import { font, useTheme } from '@/theme';
-import { ChatIcon, MapIcon, ProfileIcon, ReviewIcon } from '@/ui/TabIcons';
+import { ChatIcon, ChildrenIcon, MapIcon, ProfileIcon, ReviewIcon } from '@/ui/TabIcons';
 
-/** Student tabs with a floating, chunky tab bar. Screens pad their bottom by TAB_BAR_SPACE. */
+/**
+ * The main tabs with a floating, chunky tab bar. Screens pad their bottom by TAB_BAR_SPACE.
+ * Parents have their children first, students their profile last.
+ */
 export default function TabsLayout() {
   const th = useTheme();
   const { bottom } = useSafeAreaInsets();
+  const { data: session } = useSession();
+  const isParent = session?.user.role === 'PARENT';
+  const { data: enrollment } = useQuery({ queryKey: ['enrollment'], queryFn: api.getEnrollment });
+  // A student without a book has only one thing to do: pick it.
+  const hidden = enrollment === null && !isParent;
   return (
     <Tabs style={{ flex: 1 }}>
       <TabSlot />
       <TabList
         style={[
           styles.bar,
+          hidden && { display: 'none' },
           {
             bottom: Math.max(bottom, 12),
             backgroundColor: th.background,
@@ -23,17 +35,28 @@ export default function TabsLayout() {
           },
         ]}>
         <TabTrigger name="index" href="/" asChild>
-          <TabButton label="Putovanje" Icon={MapIcon} />
+          {isParent ? (
+            <TabButton label="Djeca" Icon={ChildrenIcon} />
+          ) : (
+            <TabButton label="Putovanje" Icon={MapIcon} />
+          )}
         </TabTrigger>
+        {isParent && (
+          <TabTrigger name="reading" href="/reading" asChild>
+            <TabButton label="Putovanje" Icon={MapIcon} />
+          </TabTrigger>
+        )}
         <TabTrigger name="review" href="/review" asChild>
           <TabButton label="Ponavljanje" Icon={ReviewIcon} />
         </TabTrigger>
         <TabTrigger name="chat" href="/chat" asChild>
           <TabButton label="Razgovor" Icon={ChatIcon} />
         </TabTrigger>
-        <TabTrigger name="profile" href="/profile" asChild>
-          <TabButton label="Profil" Icon={ProfileIcon} />
-        </TabTrigger>
+        {!isParent && (
+          <TabTrigger name="profile" href="/profile" asChild>
+            <TabButton label="Profil" Icon={ProfileIcon} />
+          </TabTrigger>
+        )}
       </TabList>
     </Tabs>
   );
@@ -61,7 +84,7 @@ function TabButton({
         numberOfLines={1}
         adjustsFontSizeToFit
         minimumFontScale={0.85}
-        style={[styles.label, { color: isFocused ? th.blue : th.textMuted }]}>
+        style={[styles.label, { color: isFocused ? th.text : th.textMuted }]}>
         {label}
       </Text>
     </Pressable>

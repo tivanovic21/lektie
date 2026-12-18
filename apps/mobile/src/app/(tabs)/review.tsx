@@ -5,6 +5,7 @@ import { StyleSheet, Text, View } from 'react-native';
 import * as api from '@/api';
 import { font, useTheme } from '@/theme';
 import { Button } from '@/ui/Button';
+import { NoBook } from '@/ui/NoBook';
 import { ReviewIcon } from '@/ui/TabIcons';
 
 /** Missed questions come back here (rule 2). */
@@ -12,6 +13,7 @@ export default function ReviewScreen() {
   const th = useTheme();
   const router = useRouter();
   const { data: e } = useQuery({ queryKey: ['enrollment'], queryFn: api.getEnrollment });
+  if (e === null) return <NoBook />;
   const due = e?.reviewDue ?? 0;
   return (
     <View style={[styles.root, { backgroundColor: th.background }]}>

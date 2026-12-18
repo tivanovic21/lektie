@@ -35,7 +35,7 @@ export function PathNode({
   const [face, edge, ink] = {
     locked: [th.locked, th.lockedEdge, th.textMuted],
     current: [th.blue, th.blueEdge, th.onAccent],
-    star: [th.gold, th.goldEdge, th.onAccent],
+    star: [th.gold, th.goldEdge, th.onGold],
   }[look];
 
   return (

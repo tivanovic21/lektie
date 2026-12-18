@@ -4,12 +4,11 @@ import {
   Nunito_900Black,
   useFonts,
 } from '@expo-google-fonts/nunito';
-import { focusManager, QueryClient, QueryClientProvider, useQuery } from '@tanstack/react-query';
+import { focusManager, QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { AppState } from 'react-native';
 
-import * as api from '@/api';
 import { useSession } from '@/session';
 import { useTheme } from '@/theme';
 
@@ -32,38 +31,30 @@ export default function RootLayout() {
   );
 }
 
-/** Logged out: login. Students: pick a book, then map, tabs and quizzes. Parents: their children's progress. */
+/** Logged out: login. Students and parents both get the tabs; each also has their own side of connecting. */
 function Screens() {
   const th = useTheme();
   const { data: session, isPending } = useSession();
-  const role = session?.user.role;
-  const { data: enrollment } = useQuery({
-    queryKey: ['enrollment'],
-    queryFn: api.getEnrollment,
-    enabled: role === 'STUDENT',
-  });
   if (isPending) return null;
-  const needsBook = enrollment === null; // undefined = still loading, the tabs show that
+  const role = session?.user.role;
   return (
     <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: th.background } }}>
       <Stack.Protected guard={!session}>
         <Stack.Screen name="login" />
       </Stack.Protected>
-      <Stack.Protected guard={role === 'STUDENT' && needsBook}>
-        <Stack.Screen name="start" />
-      </Stack.Protected>
-      <Stack.Protected guard={role === 'STUDENT' && !needsBook}>
+      <Stack.Protected guard={!!session}>
         <Stack.Screen name="(tabs)" />
         {/* a swipe back must not silently throw away a quiz */}
         <Stack.Screen
           name="quiz"
           options={{ presentation: 'fullScreenModal', gestureEnabled: false }}
         />
+      </Stack.Protected>
+      <Stack.Protected guard={role === 'STUDENT'}>
         <Stack.Screen name="parents" />
         <Stack.Screen name="parent-lock" />
       </Stack.Protected>
       <Stack.Protected guard={role === 'PARENT'}>
-        <Stack.Screen name="parent" />
         <Stack.Screen name="add-child" />
       </Stack.Protected>
     </Stack>

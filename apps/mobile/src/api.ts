@@ -70,19 +70,19 @@ export async function getEnrollment(): Promise<Enrollment | null> {
 
 export async function createEnrollment(enrollment: NewEnrollment): Promise<Enrollment> {
   // return http('POST', '/enrollments', enrollment);
-  return sampleApi.enroll(enrollment);
+  return sampleApi.enroll(token, enrollment);
 }
 
 export async function markChapterRead(enrollmentId: Id, chapterId: Id): Promise<Enrollment> {
   // return http('POST', `/enrollments/${enrollmentId}/chapters/${chapterId}/read`);
-  return sampleApi.markRead(chapterId);
+  return sampleApi.markRead(enrollmentId, chapterId);
 }
 
 // Quiz: start an attempt -> answer each question once (the API grades) -> finish.
 
 export async function startAttempt(enrollmentId: Id, attempt: NewAttempt): Promise<Attempt> {
   // return http('POST', `/enrollments/${enrollmentId}/attempts`, attempt);
-  return sampleApi.start(attempt);
+  return sampleApi.start(enrollmentId, attempt);
 }
 
 export async function answerQuestion(
@@ -104,12 +104,12 @@ export async function finishAttempt(attemptId: Id): Promise<AttemptResult> {
 
 export async function getChat(enrollmentId: Id): Promise<ChatMessage[]> {
   // return http('GET', `/enrollments/${enrollmentId}/chat`);
-  return sampleApi.chatHistory();
+  return sampleApi.chatHistory(enrollmentId);
 }
 
 export async function sendChat(enrollmentId: Id, content: string): Promise<ChatReply> {
   // return http('POST', `/enrollments/${enrollmentId}/chat`, { content });
-  return sampleApi.sendChat(content);
+  return sampleApi.sendChat(enrollmentId, content);
 }
 
 // Parent: sees linked children and turns the AI on or off (rule 5: only a linked parent may).
@@ -128,7 +128,7 @@ export async function setAiEnabled(studentId: Id, enabled: boolean, parentToken?
 /** A new exam date. The API plans the unread chapters again. */
 export async function setExamDate(studentId: Id, examDate: string, parentToken?: string): Promise<Enrollment> {
   // return http('PUT', `/parent/children/${studentId}/exam-date`, { examDate }, parentToken);
-  return sampleApi.setExamDate(examDate);
+  return sampleApi.setExamDate(studentId, examDate);
 }
 
 // Connecting a child: the parent creates a one-time code, the child types it and confirms.

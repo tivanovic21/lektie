@@ -26,7 +26,7 @@ export const parent: User = {
   role: 'PARENT',
   username: 'parent',
   displayName: 'Mama',
-  aiEnabled: false,
+  aiEnabled: true, // an adult's own chat needs no permission
 };
 
 export const book: Book = {

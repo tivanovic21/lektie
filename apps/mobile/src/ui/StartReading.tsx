@@ -9,18 +9,22 @@ import * as api from '@/api';
 import { dana, daysUntil, inDays, isoDay } from '@/dates';
 import { logout, useSession } from '@/session';
 import type { Id } from '@/types/lektie';
-import { font, radius, useTheme } from '@/theme';
+import { font, radius, TAB_BAR_SPACE, useTheme } from '@/theme';
 import { Button } from '@/ui/Button';
 import { Hlapic } from '@/ui/MapScenery';
 import { Tile } from '@/ui/Tile';
 
-/** First step for a student: pick the book and the exam date. The API makes the reading plan. */
-export default function Start() {
+/**
+ * First step: pick the book and the day to finish by. The API makes the reading plan.
+ * Students see it instead of the tabs; parents may never start a book, so they keep their tabs.
+ */
+export function StartReading() {
   const th = useTheme();
   const dark = useColorScheme() === 'dark';
   const { top, bottom } = useSafeAreaInsets();
   const queryClient = useQueryClient();
   const { data: session } = useSession();
+  const isParent = session?.user.role === 'PARENT';
   const { data: books, error, refetch } = useQuery({ queryKey: ['books'], queryFn: api.getBooks });
   const [picked, setPicked] = useState<Id>();
   const [exam, setExam] = useState(() => inDays(14));
@@ -28,7 +32,7 @@ export default function Start() {
   const bookId = picked ?? books?.[0]?.id;
   const start = useMutation({
     mutationFn: () => api.createEnrollment({ bookId: bookId!, examDate: isoDay(exam) }),
-    // The route guard in _layout.tsx then shows the map.
+    // The home tab then shows the map.
     onSuccess: (enrollment) => queryClient.setQueryData(['enrollment'], enrollment),
   });
 
@@ -77,7 +81,7 @@ export default function Start() {
 
         <View style={{ gap: 10 }}>
           <Text accessibilityRole="header" style={[styles.heading, { color: th.text }]}>
-            Kad je ispit?
+            {isParent ? 'Do kad želiš pročitati knjigu?' : 'Kad je ispit?'}
           </Text>
           <View style={[styles.calendar, { borderColor: th.border }]}>
             <DateTimePicker
@@ -92,16 +96,18 @@ export default function Start() {
             />
           </View>
         </View>
-        <Button tone="neutral" label="Odjava" onPress={() => logout(queryClient)} />
+        {!isParent && (
+          <Button tone="neutral" label="Odjava" onPress={() => logout(queryClient)} />
+        )}
       </ScrollView>
 
-      <View style={[styles.footer, { borderColor: th.border, paddingBottom: bottom + 8 }]}>
+      <View style={[styles.footer, { borderColor: th.border, paddingBottom: isParent ? TAB_BAR_SPACE : bottom + 8 }]}>
         <Text
           accessibilityLiveRegion="polite"
           style={[styles.small, styles.centered, { color: start.error ? th.danger : th.textMuted }]}>
           {start.error
             ? 'Nije uspjelo. Pokušaj ponovno.'
-            : `Do ispita: ${dana(daysUntil(isoDay(exam)))}. Složit ćemo ti plan čitanja.`}
+            : `${isParent ? 'Do cilja' : 'Do ispita'}: ${dana(daysUntil(isoDay(exam)))}. Složit ćemo ti plan čitanja.`}
         </Text>
         <Button label="Krenimo!" disabled={!bookId || start.isPending} onPress={() => start.mutate()} />
       </View>

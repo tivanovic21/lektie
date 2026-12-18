@@ -1,6 +1,6 @@
 ---
 name: Lektie
-description: Hlapić's journey as a bright, chunky, kid-friendly reading map.
+description: Hlapić's journey as a quiet hiking map with bright, chunky controls.
 colors:
   primary: "#38A81A"
   primary-edge: "#2B8512"
@@ -26,11 +26,12 @@ colors:
   locked-edge: "#C5CDD6"
   night-background: "#131F24"
   night-surface: "#1C2A31"
-  map-sky: "#BDE8FF"
-  map-grass: "#9BE15D"
-  map-road: "#F7D58B"
-  map-water: "#5CC8FF"
-  map-roof: "#F2704B"
+  map-sky: "#DDEDF3"
+  map-grass: "#CBDFB4"
+  map-road: "#F6ECD2"
+  map-trail: "#846F47"
+  map-water: "#B3D6E5"
+  map-roof: "#C47F63"
 typography:
   headline:
     fontFamily: "Nunito_900Black"
@@ -128,12 +129,14 @@ components:
 
 **Creative North Star: "Hlapić's Road"**
 
-The book is a journey. The student walks Hlapić's road through a bright countryside map, one chapter node at a time. The look is Duolingo-grade on purpose (the user asked for it): bright, chunky, illustrative, friendly for 8-10 year olds. Everything is drawn: sky, hills, a sandy winding road, a river with a bridge, round trees, pines, red-roofed houses, flowers, a finish flag and Hlapić himself, all as SVG in `src/ui/MapScenery.tsx`.
+The book is a journey. The reader follows Hlapić's road across a quiet hiking map, one chapter node at a time. The map recedes (muted greens, height lines, far hills, a river with a bridge, a few landmarks); the nodes, buttons and Hlapić are the bright, chunky, Duolingo-like part. It must work for children and adults, so nothing on the map looks like a toy. Everything is drawn as SVG in `src/ui/MapScenery.tsx`.
 
-One custom look on iOS and Android (platform adaptive); only safe areas, haptics and system gestures differ. Dark mode is not a grey re-skin: it is the same map at night. All copy is Croatian, short and encouraging, never punishing. Rejected: a plain white list of chapters and the cream-paper "bookish" look.
+The road carries meaning: solid where the reader has been, a dotted trail ahead.
+
+One custom look; only safe areas, haptics and system gestures differ by platform. Dark mode is the same map at night. All copy is Croatian, short and encouraging, never punishing. Rejected: a plain white list of chapters, the cream-paper "bookish" look, and the first map (neon grass, sun, clouds, flowers, dashed highway), which the user found too childlike.
 
 **Key Characteristics:**
-- Bright countryside map as the home screen, one round node per chapter plus a trophy for the final quiz.
+- Quiet hiking map as the home screen, one round node per chapter plus a trophy for the final quiz.
 - Chunky 3D chrome: flat colour faces with a darker solid bottom edge that presses in.
 - Nunito everywhere, black weight for anything a child should read at a glance.
 - White chrome (top bar, tab bar, tooltip) floats over the coloured map.
@@ -155,7 +158,7 @@ Saturated primaries with a darker "edge" and a pale "tint" for each accent; colo
 
 ### Neutral
 - **Paper White** (#FFFFFF) background and chrome; **Cloud** (#F4F6F8) surface; **Fence** (#E3E8EE) borders and locked nodes (edge #C5CDD6); **Ink** (#38414A) text; **Pencil** (#66717D) muted text.
-- **Map** colours (sky #BDE8FF, grass #9BE15D, road #F7D58B, water #5CC8FF, roof #F2704B, and the rest in `theme.ts` `map`) are only for the illustration.
+- **Map** colours (sky #DDEDF3, grass #CBDFB4, road #F6ECD2, trail #846F47, water #B3D6E5, roof #C47F63, and the rest in `theme.ts` `map`) are only for the illustration.
 
 ### Named Rules
 **The Meaning Rule.** Green = do it / right, red = wrong, gold = done, blue = you are here / info. Never use an accent for decoration outside the map.
@@ -220,7 +223,7 @@ Popover under a tapped node: Deep Blue (current), Gold (done) or Cloud grey (loc
 White, 2px bottom border, three chips (streak, review count, exam countdown), each 48px tall with icon + Stat number. Review is blue when something is due, Pencil when not.
 
 ### Tab bar
-Floating white pill, 2px border, 5px bottom edge, soft float shadow. Four tabs (Putovanje, Ponavljanje, Razgovor, Profil) with 30px drawn multicolour icons and Caption labels. Active tab: Path Blue tint fill, 2px Path Blue border, blue label.
+Floating white pill, 2px border, 5px bottom edge, soft float shadow. Four tabs (students: Putovanje, Ponavljanje, Razgovor, Profil; parents: Djeca, Putovanje, Ponavljanje, Razgovor) with 30px drawn multicolour icons and Caption labels. Active tab: Path Blue tint fill, 2px Path Blue border, Ink label.
 
 ### Banner
 Deep Blue card at the top of the sky with the book title (Title, white) and "author · pročitano x/y".
@@ -237,6 +240,7 @@ Deep Blue card at the top of the sky with the book title (Title, white) and "aut
 - **Do** pair colour with an icon or word for right/wrong and state.
 
 ### Don't:
+- **Don't** add toy scenery (sun, clouds, flowers) or saturated colour to the map; some chapters stay empty on purpose.
 - **Don't** use emoji as icons.
 - **Don't** put white body text on Path Blue, Green or Red, or white anything on Gold.
 - **Don't** use red to alarm early: the exam countdown turns red only at 3 days or fewer.

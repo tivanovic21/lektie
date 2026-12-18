@@ -5,13 +5,13 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Children } from '@/parent/Children';
 import { logout, useSession } from '@/session';
-import { font, useTheme } from '@/theme';
+import { font, TAB_BAR_SPACE, useTheme } from '@/theme';
 import { Button } from '@/ui/Button';
 
-/** Home for a parent logged in on their own phone. */
-export default function Parent() {
+/** A parent's children, on the parent's own phone. */
+export function ParentHome() {
   const th = useTheme();
-  const { top, bottom } = useSafeAreaInsets();
+  const { top } = useSafeAreaInsets();
   const router = useRouter();
   const queryClient = useQueryClient();
   const { data: session } = useSession();
@@ -19,7 +19,7 @@ export default function Parent() {
     <ScrollView
       // margin, not padding: text must not scroll under the clock
       style={{ marginTop: top }}
-      contentContainerStyle={[styles.content, { paddingBottom: bottom + 24 }]}>
+      contentContainerStyle={[styles.content, { paddingBottom: TAB_BAR_SPACE + 16 }]}>
       <Text accessibilityRole="header" style={[styles.title, { color: th.text }]}>
         Bok, {session?.user.displayName}!
       </Text>

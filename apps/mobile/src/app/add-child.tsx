@@ -39,7 +39,7 @@ export default function AddChild() {
     refetchInterval: 3000,
   });
   const added = before && children?.find((c) => !before.includes(c.student.id));
-  const leave = () => (router.canGoBack() ? router.back() : router.replace('/parent'));
+  const leave = () => (router.canGoBack() ? router.back() : router.replace('/'));
 
   return (
     <View style={{ flex: 1, backgroundColor: th.background }}>

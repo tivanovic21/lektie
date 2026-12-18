@@ -12,7 +12,7 @@ export interface User {
   role: Role;
   username: string;
   displayName: string;
-  aiEnabled: boolean; // students only; a parent turns it on (rule 5)
+  aiEnabled: boolean; // students: off until a parent turns it on (rule 5); a parent's own account: on
 }
 
 /** POST /auth/login { login, password } -> the app sends the token as "Authorization: Bearer ...". */
