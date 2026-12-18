@@ -138,7 +138,7 @@ export default function ChatScreen() {
                   key={s}
                   accessibilityRole="button"
                   onPress={() => submit(s)}
-                  style={[styles.suggestion, { borderColor: th.border }]}>
+                  style={[styles.suggestion, { borderColor: th.border, borderBottomWidth: th.depth }]}>
                   <Text style={[styles.small, { color: th.blue }]}>{s}</Text>
                 </Pressable>
               ))}
@@ -240,6 +240,7 @@ function Bubble({ mine, text, muted }: { mine: boolean; text: string; muted?: bo
     <View
       style={[
         styles.bubble,
+        { borderBottomWidth: th.depth },
         mine
           ? { alignSelf: 'flex-end', backgroundColor: th.blueDeep, borderColor: th.blueEdge }
           : { alignSelf: 'flex-start', backgroundColor: th.background, borderColor: th.border },
@@ -281,7 +282,6 @@ const styles = StyleSheet.create({
   bubble: {
     maxWidth: '82%',
     borderWidth: 2,
-    borderBottomWidth: 4,
     borderRadius: 20,
     paddingHorizontal: 14,
     paddingVertical: 10,
@@ -289,7 +289,6 @@ const styles = StyleSheet.create({
   suggestions: { paddingHorizontal: 16, gap: 8, alignItems: 'flex-start' },
   suggestion: {
     borderWidth: 2,
-    borderBottomWidth: 4,
     borderRadius: radius,
     paddingHorizontal: 14,
     paddingVertical: 10,

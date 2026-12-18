@@ -15,7 +15,7 @@ import { Tile } from '@/ui/Tile';
 
 type IconName = ComponentProps<typeof MaterialCommunityIcons>['name'];
 
-/** The student's own progress, connecting a parent, and logging out. */
+/** The student's own progress, connecting a parent, the app's look, and logging out. */
 export default function ProfileScreen() {
   const th = useTheme();
   const { top } = useSafeAreaInsets();
@@ -53,7 +53,7 @@ export default function ProfileScreen() {
             key={label}
             accessible
             accessibilityLabel={`${value} ${label}`}
-            style={[styles.stat, { borderColor: th.border }]}>
+            style={[styles.stat, { borderColor: th.border, borderBottomWidth: th.depth }]}>
             <MaterialCommunityIcons name={icon} size={30} color={color} />
             <Text style={[styles.statValue, { color: th.text }]}>{value}</Text>
             <Text style={[styles.small, { color: th.textMuted }]}>{label}</Text>
@@ -66,6 +66,13 @@ export default function ProfileScreen() {
           <View style={styles.row}>
             <MaterialCommunityIcons name="account-supervisor" size={28} color={th.blue} />
             <Text style={[styles.rowText, { color: th.text }]}>Moji roditelji</Text>
+            <MaterialCommunityIcons name="chevron-right" size={28} color={th.textMuted} />
+          </View>
+        </Tile>
+        <Tile label="Izgled" onPress={() => router.push('/look')}>
+          <View style={styles.row}>
+            <MaterialCommunityIcons name="palette" size={28} color={th.blue} />
+            <Text style={[styles.rowText, { color: th.text }]}>Izgled</Text>
             <MaterialCommunityIcons name="chevron-right" size={28} color={th.textMuted} />
           </View>
         </Tile>
@@ -95,7 +102,6 @@ const styles = StyleSheet.create({
     flexBasis: '46%',
     flexGrow: 1,
     borderWidth: 2,
-    borderBottomWidth: 4,
     borderRadius: radius,
     padding: 14,
     gap: 4,

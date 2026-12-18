@@ -1,21 +1,10 @@
 import Svg, { Circle, Ellipse, G, Path, Polygon, Rect } from 'react-native-svg';
 
-import { useTheme, type Theme } from '@/theme';
+import { themes, type Theme } from '@/theme';
+import { HikingMap } from '@/ui/HikingMap';
+import { crossing, curve, type MapProps } from '@/ui/road';
 
-export type Point = { x: number; y: number };
 type Colors = Theme['map'];
-
-/** A smooth curve through the points (vertical S-bends between each pair). */
-function curve(points: Point[]) {
-  return points
-    .map((p, i) => {
-      if (i === 0) return `M${p.x} ${p.y}`;
-      const prev = points[i - 1];
-      const midY = (prev.y + p.y) / 2;
-      return `C${prev.x} ${midY} ${p.x} ${midY} ${p.x} ${p.y}`;
-    })
-    .join(' ');
-}
 
 // Landmarks stand on (0, 0) and grow upwards. Like the buttons, every shape has a darker bottom edge.
 
@@ -158,40 +147,80 @@ const Cloud = ({ x, y, s, c }: { x: number; y: number; s: number; c: Colors }) =
   </G>
 );
 
+const Castle = ({ c }: { c: Colors }) => (
+  <>
+    <Shadow rx={38} c={c} />
+    {[-24, 24, 0].map((x) => {
+      const top = x ? -46 : -62;
+      return (
+        <G key={x}>
+          <Rect x={x - 13} y={top} width={26} height={1 - top} rx={3} fill={c.wallDark} />
+          <Rect x={x - 13} y={top} width={26} height={-3 - top} rx={3} fill={c.wall} />
+          <G strokeWidth={6} strokeLinejoin="round">
+            <Polygon points={`${x},${top - 23} ${x - 13},${top + 3} ${x + 13},${top + 3}`} fill={c.roofDark} stroke={c.roofDark} />
+            <Polygon points={`${x},${top - 27} ${x - 13},${top - 1} ${x + 13},${top - 1}`} fill={c.roof} stroke={c.roof} />
+          </G>
+          <Circle cx={x} cy={top + 17} r={4} fill={c.hay} stroke={c.roofDark} strokeWidth={2} />
+        </G>
+      );
+    })}
+    <Path d="M-8 1 V-14 A8 8 0 0 1 8 -14 V1 Z" fill={c.roofDark} />
+  </>
+);
+
+/** Takes the haystacks' place in the fairytale. */
+const CASTLE: Item[] = [[Castle, 0, 24, 1.1]];
+
+const Flower = ({ color, c }: { color: string; c: Colors }) => (
+  <>
+    <Path d="M0 0 V-12 M0 -3 Q7 -4 9 -9" stroke={c.leafDark} strokeWidth={3} strokeLinecap="round" fill="none" />
+    {[0, 72, 144, 216, 288].map((turn) => (
+      <Circle key={turn} cy={-6} r={4.6} fill={color} transform={`translate(0 -18) rotate(${turn})`} />
+    ))}
+    <Circle cy={-18} r={3.8} fill={c.hay} />
+  </>
+);
+
+/** A rainbow and a smiling sun; at night a sleeping moon. */
+const FairySky = ({ w, h, night, c }: { w: number; h: number; night: boolean; c: Colors }) => (
+  <>
+    <G fill="none" strokeWidth={8} transform={`translate(${w * 0.4} ${h - 44})`}>
+      {[c.pine, c.hay, c.leaf, c.water, c.roof].map((color, i) => (
+        <Path key={color} d={`M${i * 8 - 78} 0 A${78 - i * 8} ${78 - i * 8} 0 0 1 ${78 - i * 8} 0`} stroke={color} />
+      ))}
+    </G>
+    <G transform={`translate(${w * 0.83} ${h - 98}) scale(0.85)`}>
+      {!night &&
+        Array.from({ length: 10 }, (_, i) => (
+          <Rect key={i} x={-3} y={-35} width={6} height={10} rx={3} fill={c.hay} transform={`rotate(${i * 36})`} />
+        ))}
+      <Circle cy={2} r={21} fill={night ? c.wallDark : c.hayDark} />
+      <Circle cy={-1} r={20} fill={night ? c.wall : c.hay} />
+      <G stroke={c.trunkDark} strokeWidth={2.6} strokeLinecap="round" fill="none">
+        <Path d={night ? 'M-10 -2 Q-7 1 -4 -2 M4 -2 Q7 1 10 -2' : 'M-7 -4 V-2 M7 -4 V-2'} />
+        <Path d="M-5 5 Q0 10 5 5" />
+      </G>
+    </G>
+  </>
+);
+
+/** The map behind the chapter nodes, drawn in the reader's look. */
+export function MapScenery(props: MapProps) {
+  return props.theme.look === 'hiking' ? <HikingMap {...props} /> : <CartoonMap {...props} />;
+}
+
 /**
- * The map behind the chapter nodes: a cartoon countryside of rolling hills, one river and plump landmarks.
- * The way already walked is a solid road, the rest is a line of stepping stones.
+ * A cartoon countryside of rolling hills, one river and plump landmarks. The way already walked is a solid
+ * road, the rest is a line of stepping stones. Fairytale adds a smiling sun, a rainbow, flowers and a castle.
  */
-export function MapScenery({
-  width: w,
-  height,
-  skyHeight,
-  road,
-  walked,
-  riverAfter,
-}: {
-  width: number;
-  height: number;
-  skyHeight: number;
-  /** Road points: start, each node centre, finish. */
-  road: Point[];
-  /** Index in `road` of the point the reader stands at. */
-  walked: number;
-  /** Road index after which the river crosses. */
-  riverAfter: number;
-}) {
-  const c = useTheme().map;
+function CartoonMap({ width: w, height, skyHeight: h, road, walked, riverAfter, theme }: MapProps) {
+  const c = theme.map;
+  const fairy = theme.look === 'fairytale';
   const behind = curve(road.slice(0, walked + 1));
   const ahead = curve(road.slice(walked));
   const nodes = road.slice(1, -1);
-  const a = road[riverAfter];
-  const b = road[riverAfter + 1];
-  const river = { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 };
-  const riverPath = `M-20 ${river.y - 8} C${w * 0.3} ${river.y - 40} ${w * 0.6} ${river.y + 30} ${w + 20} ${river.y - 2}`;
-  // the bridge follows the trail's direction where it crosses
-  const lean = (Math.atan2(2 * (a.x - b.x), b.y - a.y) * 180) / Math.PI;
+  const river = crossing(road, riverAfter, w);
   const end = road[road.length - 1];
-  const h = skyHeight;
   // rolling hills down the whole map, in two greens
   const hills = Array.from({ length: Math.ceil((height - h) / 170) }, (_, i) => h + 110 + i * 170);
 
@@ -200,7 +229,11 @@ export function MapScenery({
       <Rect width={w} height={height} fill={c.grass} />
       <Rect width={w} height={h} fill={c.sky} />
       <Cloud x={w * 0.2} y={h - 92} s={0.9} c={c} />
-      <Cloud x={w * 0.84} y={h - 84} s={0.7} c={c} />
+      {fairy ? (
+        <FairySky w={w} h={h} night={theme === themes.fairytale.dark} c={c} />
+      ) : (
+        <Cloud x={w * 0.84} y={h - 84} s={0.7} c={c} />
+      )}
       <Path
         d={`M0 ${h - 58} C${w * 0.14} ${h - 88} ${w * 0.3} ${h - 98} ${w * 0.46} ${h - 66} S${w * 0.78} ${h - 108} ${w} ${h - 70} V${h} H0 Z`}
         fill={c.hillFar}
@@ -224,21 +257,32 @@ export function MapScenery({
         );
       })}
 
-      {/* grass tufts, on the trail's side of the map */}
+      {/* grass tufts or flowers, on the trail's side of the map */}
       {nodes.map((p, i) => (
-        <Path
+        <G
           key={i}
-          transform={`translate(${p.x > w / 2 ? w * 0.92 : w * [0.1, 0.16][i % 2]} ${p.y + [46, -30, 12][i % 3]})`}
-          d="M-9 -7 Q-6 -5 -4 1 M0 -12 V1 M9 -7 Q6 -5 4 1"
-          stroke={c.grassDark}
-          strokeWidth={4}
-          strokeLinecap="round"
-          fill="none"
-        />
+          transform={`translate(${p.x > w / 2 ? w * 0.92 : w * [0.1, 0.16][i % 2]} ${p.y + [46, -30, 12][i % 3]})`}>
+          {fairy ? (
+            <>
+              <Flower color={[c.pine, c.cloud, c.roof][i % 3]} c={c} />
+              <G transform="translate(-17 12) scale(0.8)">
+                <Flower color={[c.cloud, c.roof, c.pine][i % 3]} c={c} />
+              </G>
+            </>
+          ) : (
+            <Path
+              d="M-9 -7 Q-6 -5 -4 1 M0 -12 V1 M9 -7 Q6 -5 4 1"
+              stroke={c.grassDark}
+              strokeWidth={4}
+              strokeLinecap="round"
+              fill="none"
+            />
+          )}
+        </G>
       ))}
 
-      <Path d={riverPath} stroke={c.waterEdge} strokeWidth={48} fill="none" />
-      <Path d={riverPath} stroke={c.water} strokeWidth={38} fill="none" />
+      <Path d={river.path} stroke={c.waterEdge} strokeWidth={48} fill="none" />
+      <Path d={river.path} stroke={c.water} strokeWidth={38} fill="none" />
       {/* ripples: [along the river 0..1, across] */}
       {[[0.1, 6], [0.24, -7], [0.36, 7], [0.76, -6], [0.88, 7]].map(([t, dy]) => (
         <Path
@@ -268,7 +312,7 @@ export function MapScenery({
       <Path d={behind} stroke={c.roadEdge} strokeWidth={38} fill="none" strokeLinecap="round" />
       <Path d={behind} stroke={c.road} strokeWidth={29} fill="none" strokeLinecap="round" />
 
-      <G transform={`translate(${river.x} ${river.y}) rotate(${lean})`}>
+      <G transform={`translate(${river.x} ${river.y}) rotate(${river.turn})`}>
         {[-30, -18, -6, 6, 18].map((y) => (
           <G key={y}>
             <Rect x={-20} y={y} width={40} height={12} rx={3} fill={c.trunkDark} />
@@ -281,7 +325,7 @@ export function MapScenery({
 
       {nodes.map((p, i) => {
         const x = p.x > w / 2 ? w * 0.19 : w * 0.82;
-        return SCENES[i % SCENES.length].map(([Draw, dx, dy, scale], j) => (
+        return (fairy && i === 2 ? CASTLE : SCENES[i % SCENES.length]).map(([Draw, dx, dy, scale], j) => (
           <G key={`${i}-${j}`} transform={`translate(${x + dx} ${p.y + dy}) scale(${scale})`}>
             <Draw c={c} />
           </G>

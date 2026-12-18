@@ -62,8 +62,8 @@ export function PathNode({
             borderRadius: size / 2,
             backgroundColor: face,
             borderBottomColor: edge,
-            borderBottomWidth: pressed ? 2 : 8,
-            marginTop: pressed ? 6 : 0,
+            borderBottomWidth: pressed ? 2 : th.depth * 2,
+            marginTop: pressed ? th.depth * 2 - 2 : 0,
           },
         ]}>
         <MaterialCommunityIcons name={icon} size={size * 0.46} color={ink} />

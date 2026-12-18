@@ -21,8 +21,9 @@ import { dana, day, daysUntil } from '@/dates';
 import type { Chapter, Enrollment } from '@/types/lektie';
 import { font, MIN_TAP, radius, TAB_BAR_SPACE, useTheme } from '@/theme';
 import { Button } from '@/ui/Button';
-import { Hlapic, MapScenery, type Point } from '@/ui/MapScenery';
+import { Hlapic, MapScenery } from '@/ui/MapScenery';
 import { PathNode, type IconName, type NodeLook } from '@/ui/PathNode';
+import type { Point } from '@/ui/road';
 import { StartReading } from '@/ui/StartReading';
 
 const SKY = 230;
@@ -161,9 +162,10 @@ export function JourneyMap() {
             road={[{ x: width / 2, y: SKY - 6 }, ...points, finalPoint]}
             walked={nextIndex === -1 ? points.length + 1 : nextIndex + 1}
             riverAfter={RIVER_AFTER}
+            theme={th}
           />
 
-          <View style={[styles.banner, { backgroundColor: th.blueDeep, borderColor: th.blueEdge }]}>
+          <View style={[styles.banner, { backgroundColor: th.blueDeep, borderColor: th.blueEdge, borderBottomWidth: th.depth + 1 }]}>
             <Text accessibilityRole="header" style={styles.bannerTitle}>
               {e.book.title}
             </Text>
@@ -336,7 +338,7 @@ function Bubble({
     <View
       style={[
         styles.bubble,
-        { top: at.y + size / 2 + 18, left, right: left, backgroundColor: bg, borderColor: edge },
+        { top: at.y + size / 2 + 18, left, right: left, backgroundColor: bg, borderColor: edge, borderBottomWidth: th.depth + 1 },
       ]}>
       <View style={[styles.arrow, { left: arrowLeft, backgroundColor: bg, borderColor: edge }]} />
       {children}
@@ -363,13 +365,14 @@ function BubbleText({
   );
 }
 
-/** Bouncing "KRENI!" label above the next step. */
+/** "KRENI!" label above the next step. It bounces, except in the quiet hiking look. */
 function Tooltip({ x, y }: { x: number; y: number }) {
   const th = useTheme();
+  const still = th.look === 'hiking';
   const [bounce] = useState(() => new Animated.Value(0));
   const start = useCallback(
     (view: unknown) => {
-      if (!view) return;
+      if (!view || still) return;
       const loop = Animated.loop(
         Animated.sequence([
           Animated.timing(bounce, { toValue: -6, duration: 500, useNativeDriver: true }),
@@ -379,7 +382,7 @@ function Tooltip({ x, y }: { x: number; y: number }) {
       AccessibilityInfo.isReduceMotionEnabled().then((reduced) => reduced || loop.start());
       return () => loop.stop();
     },
-    [bounce],
+    [bounce, still],
   );
   return (
     <Animated.View
@@ -395,7 +398,7 @@ function Tooltip({ x, y }: { x: number; y: number }) {
           transform: [{ translateY: bounce }],
         },
       ]}>
-      <Text style={[styles.tooltipText, { color: th.blue }]}>KRENI!</Text>
+      <Text style={[styles.tooltipText, { color: th.blue }]}>{th.caps ? 'KRENI!' : 'Kreni!'}</Text>
       <View style={[styles.tooltipArrow, { backgroundColor: th.background, borderColor: th.border }]} />
     </Animated.View>
   );
@@ -419,7 +422,6 @@ const styles = StyleSheet.create({
     left: 16,
     right: 16,
     borderRadius: radius,
-    borderBottomWidth: 5,
     paddingHorizontal: 18,
     paddingVertical: 14,
     gap: 4,
@@ -430,7 +432,6 @@ const styles = StyleSheet.create({
     position: 'absolute',
     borderRadius: radius,
     borderWidth: 2,
-    borderBottomWidth: 5,
     padding: 16,
     gap: 14,
   },

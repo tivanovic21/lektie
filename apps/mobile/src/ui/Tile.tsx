@@ -34,7 +34,7 @@ export function Tile({
     muted: [th.border, th.surface],
   }[state];
   const body = (
-    <View style={[styles.tile, { borderColor: border, backgroundColor: bg }, style]}>
+    <View style={[styles.tile, { borderColor: border, backgroundColor: bg, borderBottomWidth: th.depth }, style]}>
       {children}
     </View>
   );
@@ -55,7 +55,6 @@ const styles = StyleSheet.create({
   tile: {
     minHeight: MIN_TAP + 4,
     borderWidth: 2,
-    borderBottomWidth: 4,
     borderRadius: radius,
     paddingHorizontal: 14,
     paddingVertical: 10,

@@ -32,6 +32,7 @@ export default function TabsLayout() {
             bottom: Math.max(bottom, 12),
             backgroundColor: th.background,
             borderColor: th.border,
+            borderBottomWidth: th.depth + 1,
           },
         ]}>
         <TabTrigger name="index" href="/" asChild>
@@ -101,7 +102,6 @@ const styles = StyleSheet.create({
     padding: 6,
     borderRadius: 28,
     borderWidth: 2,
-    borderBottomWidth: 5,
     shadowColor: '#000',
     shadowOpacity: 0.12,
     shadowRadius: 12,

@@ -33,6 +33,8 @@ export function Button({
         white: ['#FFFFFF', 'rgba(0,0,0,0.18)', ink ?? th.blue],
       }[tone];
   const outlined = tone === 'neutral' && !disabled;
+  const rest = outlined ? 2 : 0;
+  const edgeHeight = Math.max(1, th.depth - rest);
 
   return (
     <Pressable
@@ -47,12 +49,12 @@ export function Button({
           backgroundColor: face,
           borderColor: edge,
           borderWidth: outlined ? 2 : 0,
-          borderBottomWidth: pressed ? (outlined ? 2 : 0) : 4,
-          marginTop: pressed ? (outlined ? 2 : 4) : 0,
+          borderBottomWidth: pressed ? rest : rest + edgeHeight,
+          marginTop: pressed ? edgeHeight : 0,
         },
         style,
       ]}>
-      <Text style={[styles.label, { color: textColor }]}>{label.toUpperCase()}</Text>
+      <Text style={[styles.label, { color: textColor }]}>{th.caps ? label.toUpperCase() : label}</Text>
     </Pressable>
   );
 }

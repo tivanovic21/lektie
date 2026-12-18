@@ -132,7 +132,19 @@ The book is a journey. The reader follows Hlapić's road across a cartoon countr
 
 The road carries meaning: solid where the reader has been, stepping stones ahead.
 
-One custom look; only safe areas, haptics and system gestures differ by platform. Dark mode is the same map at night. All copy is Croatian, short and encouraging, never punishing. Rejected: a plain white list of chapters, the cream-paper "bookish" look, the first map (neon grass, sun, flowers, dashed highway: too childlike) and the second (muted hiking map with height lines: didn't fit the vibrant controls).
+### Three looks
+
+The reader picks one under Profil (parents: Djeca) -> Izgled; it changes the whole app and stays on the phone. Names never mention age. Tokens are in `theme.ts` (`themes`), each with a night twin. The numbers in this file describe **Pustolovina**.
+
+| Look | For | Map | Controls |
+|---|---|---|---|
+| **Bajka** (`fairytale`) | young children | same countryside in mint, pink and lavender, with a smiling sun (a sleeping moon at night), rainbow, flowers, castle | violet (#8F4BDB) instead of Path Blue |
+| **Pustolovina** (`adventure`), default | older children | cartoon countryside | as described here |
+| **Izlet** (`hiking`) | teens, adults | quiet hiking map with height lines and a dotted trail (`HikingMap.tsx`) | petrol (#2F7090) and forest green (#34795A), 2px edges, sentence-case labels, no bounce |
+
+Right, wrong and done stay green, red and gold in every look. A map never changes without its controls: the muted map next to vivid buttons was rejected.
+
+One custom design on every phone; only safe areas, haptics and system gestures differ by platform. Dark mode is the same map at night. All copy is Croatian, short and encouraging, never punishing. Rejected: a plain white list of chapters, the cream-paper "bookish" look, the first map (neon grass, sun, flowers, dashed highway: too childlike) as the default, and a muted map with vivid controls.
 
 **Key Characteristics:**
 - Cartoon countryside map as the home screen, one round node per chapter plus a trophy for the final quiz.
@@ -178,7 +190,7 @@ Saturated primaries with a darker "edge" and a pale "tint" for each accent; colo
 - **Label** (900, 17px, +0.6 tracking, UPPERCASE): button labels and the KRENI! tooltip.
 - **Caption** (800, 13-15px): tab labels, banner meta line.
 
-**The Uppercase Button Rule.** Button labels are uppercase Nunito Black; body copy never is.
+**The Uppercase Button Rule.** Button labels are uppercase Nunito Black (sentence case in Izlet, `th.caps`); body copy never is.
 
 ## Layout
 
@@ -239,7 +251,7 @@ Deep Blue card at the top of the sky with the book title (Title, white) and "aut
 - **Do** pair colour with an icon or word for right/wrong and state.
 
 ### Don't:
-- **Don't** go toy-like on the map (smiling sun, faces on things, neon grass, striped highway), and don't go dusty or flat either: the user rejected both.
+- **Don't** go toy-like on the Pustolovina map (smiling sun, faces on things, neon grass, striped highway), and don't go dusty or flat either: the user rejected both. The sun belongs to Bajka, the muted map to Izlet.
 - **Don't** use emoji as icons.
 - **Don't** put white body text on Path Blue, Green or Red, or white anything on Gold.
 - **Don't** use red to alarm early: the exam countdown turns red only at 3 days or fewer.
