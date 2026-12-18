@@ -139,7 +139,9 @@ export default function Quiz() {
             <View style={styles.row}>
               <MaterialCommunityIcons name="book-open-variant" size={20} color={th.textMuted} />
               <Text style={[styles.ref, { color: th.textMuted }]}>
-                Ponovno pročitaj: {result.refs.map((r) => `${r.chapterNumber}. poglavlje`).join(', ')}
+                {result.correct
+                  ? `Iz ${result.refs.map((r) => `${r.chapterNumber}.`).join(' i ')} poglavlja`
+                  : `Ponovno pročitaj: ${result.refs.map((r) => `${r.chapterNumber}. poglavlje`).join(', ')}`}
               </Text>
             </View>
           )}
@@ -182,9 +184,11 @@ function Done({ result, onClose }: { result: AttemptResult; onClose: () => void 
         </Text>
       </View>
       <Text style={[styles.body, { color: th.textMuted, textAlign: 'center' }]}>
-        {result.passed
-          ? 'Odlično ti ide. Pitanja koja si promašio/la vratit će se u ponavljanju.'
-          : 'Ponovno pročitaj dijelove koje ti je kviz pokazao, pa pokušaj opet.'}
+        {result.score === result.maxScore
+          ? 'Sve točno! Ovo stvarno znaš.'
+          : result.passed
+            ? 'Odlično ti ide. Pitanja koja si promašio/la vratit će se u ponavljanju.'
+            : 'Ponovno pročitaj dijelove koje ti je kviz pokazao, pa pokušaj opet.'}
       </Text>
       <Button label="Nastavi" onPress={onClose} style={{ alignSelf: 'stretch' }} />
     </View>
